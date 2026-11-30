@@ -85,6 +85,26 @@ export const ORG_INFO = {
     instagram: '@pcds_socialservices',
     instagramUrl: 'https://www.instagram.com/pcds_socialservices/',
   },
+  socialLinks: [
+    {
+      id: 'social-fb',
+      platform: 'Facebook',
+      label: 'Prajwala Community Development Society 2019',
+      url: 'https://www.facebook.com/search/top?q=Prajwala%20Community%20Development%20Society%202019',
+    },
+    {
+      id: 'social-yt',
+      platform: 'YouTube',
+      label: '@PCDSSOCIALSERVICES-GUNTUR',
+      url: 'https://www.youtube.com/@PCDSSOCIALSERVICES-GUNTUR',
+    },
+    {
+      id: 'social-ig',
+      platform: 'Instagram',
+      label: '@pcds_socialservices',
+      url: 'https://www.instagram.com/pcds_socialservices/',
+    },
+  ] as Array<{ id: string; platform: string; label: string; url: string }>,
   bank: {
     accountName: 'PRAJWALA COMMUNITY DEVELOPMENT SOCIETY',
     bankName: 'ANDHRA PRADESH GRAMEENA BANK (Chaitanya Godavari Grameena Bank)',

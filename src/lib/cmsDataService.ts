@@ -81,6 +81,36 @@ export const INITIAL_HERO_SLIDES: HeroSlideRecord[] = [
     display_order: 3,
     is_active: true,
   },
+  {
+    id: 'hero-4',
+    eyebrow: 'Compassion in Action • Cancer & Health Support',
+    title: 'Hair Donation, Blood Drives & Free Medical Camps',
+    badge: '40+ Hair Donors • 250+ Blood Units Donated',
+    tagline: 'Restoring Confidence, Saving Lives & Serving Rural Communities',
+    motto: 'GIVE • HEAL • INSPIRE',
+    description:
+      'Organizing voluntary blood donation camps, hair donation drives for cancer patients, and free multi-specialty health checkups with dedicated medical advisors.',
+    desktop_bg: '/assets/activities/hair-donation.jpg',
+    mobile_bg: '/assets/activities/hair-donation.jpg',
+    alt: 'Hair Donation for Cancer Patients and Community Healthcare Camps',
+    display_order: 4,
+    is_active: true,
+  },
+  {
+    id: 'hero-5',
+    eyebrow: 'Sustainable Future & Emergency Relief',
+    title: 'Green Plantation Drives, COVID-19 & Disaster Relief',
+    badge: '6,515+ Saplings Planted • 12,574+ Meals Served',
+    tagline: 'Protecting Nature and Standing Strong in Every Crisis',
+    motto: 'PLANT • PROTECT • SUSTAIN',
+    description:
+      'Leading large-scale tree plantation campaigns across Guntur alongside emergency food, ration, and medical relief for families during floods and crises.',
+    desktop_bg: '/assets/activities/environment.jpg',
+    mobile_bg: '/assets/activities/environment.jpg',
+    alt: 'Environmental Protection, Tree Plantation & Community Disaster Relief',
+    display_order: 5,
+    is_active: true,
+  },
 ];
 
 export interface SponsorRecord {
@@ -696,6 +726,9 @@ export const CmsService = {
 
   async saveSettings(settings: typeof ORG_INFO): Promise<void> {
     setLocal('settings', settings);
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('pcds-settings-updated', { detail: settings }));
+    }
     try {
       await supabase.from('website_settings').upsert({
         key: 'org_info',

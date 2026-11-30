@@ -128,6 +128,30 @@ const HERO_SLIDES = [
     description:
       'Driving Sparsha counselling & self-defence, women’s empowerment, child protection awareness (112 & 1098), free legal aid, vocational tailoring, and 6,515+ tree plantations.',
   },
+  {
+    desktopBg: '/assets/activities/hair-donation.jpg',
+    mobileBg: '/assets/activities/hair-donation.jpg',
+    alt: 'Hair Donation for Cancer Patients and Community Healthcare Camps',
+    eyebrow: 'Compassion in Action • Cancer & Health Support',
+    title: 'Hair Donation, Blood Drives & Free Medical Camps',
+    badge: '40+ Hair Donors • 250+ Blood Units Donated',
+    tagline: 'Restoring Confidence, Saving Lives & Serving Rural Communities',
+    motto: 'GIVE • HEAL • INSPIRE',
+    description:
+      'Organizing voluntary blood donation camps, hair donation drives for cancer patients, and free multi-specialty health checkups with dedicated medical advisors.',
+  },
+  {
+    desktopBg: '/assets/activities/environment.jpg',
+    mobileBg: '/assets/activities/environment.jpg',
+    alt: 'Environmental Protection, Tree Plantation & Community Disaster Relief',
+    eyebrow: 'Sustainable Future & Emergency Relief',
+    title: 'Green Plantation Drives, COVID-19 & Disaster Relief',
+    badge: '6,515+ Saplings Planted • 12,574+ Meals Served',
+    tagline: 'Protecting Nature and Standing Strong in Every Crisis',
+    motto: 'PLANT • PROTECT • SUSTAIN',
+    description:
+      'Leading large-scale tree plantation campaigns across Guntur alongside emergency food, ration, and medical relief for families during floods and crises.',
+  },
 ];
 
 const OBJECTIVE_ICONS: Record<string, React.ReactNode> = {

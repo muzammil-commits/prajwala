@@ -10,6 +10,9 @@ import {
   CreditCard,
   QrCode,
   ShieldCheck,
+  Share2,
+  Plus,
+  Trash2,
 } from 'lucide-react';
 import { CmsService } from '../../lib/cmsDataService';
 import { ORG_INFO } from '../../data/pcdsData';
@@ -27,7 +30,14 @@ export const SettingsManager: React.FC = () => {
     setLoading(true);
     try {
       const data = await CmsService.getSettings();
-      setSettings(data);
+      setSettings({
+        ...ORG_INFO,
+        ...data,
+        socialLinks:
+          Array.isArray(data?.socialLinks) && data.socialLinks.length > 0
+            ? data.socialLinks
+            : ORG_INFO.socialLinks,
+      });
     } catch (err) {
       console.error(err);
     } finally {
@@ -35,11 +45,57 @@ export const SettingsManager: React.FC = () => {
     }
   };
 
+  const socialLinks = settings.socialLinks || ORG_INFO.socialLinks;
+
+  const handleUpdateSocialLink = (
+    id: string,
+    field: 'platform' | 'label' | 'url',
+    value: string
+  ) => {
+    const updated = socialLinks.map((item) =>
+      item.id === id ? { ...item, [field]: value } : item
+    );
+    setSettings({ ...settings, socialLinks: updated });
+  };
+
+  const handleAddSocialLink = () => {
+    const newLink = {
+      id: `social-${Date.now()}`,
+      platform: 'Instagram',
+      label: '',
+      url: 'https://',
+    };
+    setSettings({ ...settings, socialLinks: [...socialLinks, newLink] });
+  };
+
+  const handleDeleteSocialLink = (id: string) => {
+    setSettings({
+      ...settings,
+      socialLinks: socialLinks.filter((item) => item.id !== id),
+    });
+  };
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await CmsService.saveSettings(settings);
-      setSaveSuccess('Website & Society configuration saved successfully!');
+      const fb = socialLinks.find((s) => s.platform.toLowerCase() === 'facebook');
+      const yt = socialLinks.find((s) => s.platform.toLowerCase() === 'youtube');
+      const ig = socialLinks.find((s) => s.platform.toLowerCase() === 'instagram');
+
+      const payload = {
+        ...settings,
+        socialLinks,
+        social: {
+          ...settings.social,
+          ...(fb ? { facebook: fb.label || settings.social.facebook, facebookUrl: fb.url } : {}),
+          ...(yt ? { youtube: yt.label || settings.social.youtube, youtubeUrl: yt.url } : {}),
+          ...(ig ? { instagram: ig.label || settings.social.instagram, instagramUrl: ig.url } : {}),
+        },
+      };
+
+      await CmsService.saveSettings(payload);
+      setSettings(payload);
+      setSaveSuccess('Website, Social Media & Society configuration saved successfully!');
       setTimeout(() => setSaveSuccess(null), 2500);
     } catch (err: any) {
       alert(err.message);
@@ -361,6 +417,96 @@ export const SettingsManager: React.FC = () => {
                 className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs"
               />
             </div>
+          </div>
+        </div>
+
+        {/* Section 4: Social Media Links */}
+        <div className="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-sm space-y-4 lg:col-span-2">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div className="flex items-center gap-2 text-sm font-extrabold text-[#082F70]">
+              <Share2 className="w-4 h-4 text-[#078B3B]" />
+              <span>Social Media Links (Live on Website Footer)</span>
+            </div>
+            <button
+              type="button"
+              onClick={handleAddSocialLink}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#082F70] hover:bg-[#0753A6] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer self-start sm:self-auto"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Add Social Media Link</span>
+            </button>
+          </div>
+
+          <div className="space-y-3">
+            {socialLinks.map((item) => (
+              <div
+                key={item.id}
+                className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center p-3.5 rounded-xl bg-slate-50 border border-slate-200/80"
+              >
+                <div className="md:col-span-3">
+                  <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                    Platform
+                  </label>
+                  <select
+                    value={item.platform}
+                    onChange={(e) =>
+                      handleUpdateSocialLink(item.id, 'platform', e.target.value)
+                    }
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-[#082F70]"
+                  >
+                    <option value="Facebook">Facebook</option>
+                    <option value="YouTube">YouTube</option>
+                    <option value="Instagram">Instagram</option>
+                    <option value="Twitter">X (Twitter)</option>
+                    <option value="LinkedIn">LinkedIn</option>
+                    <option value="WhatsApp">WhatsApp</option>
+                    <option value="Website">Website / Other</option>
+                  </select>
+                </div>
+
+                <div className="md:col-span-3">
+                  <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                    Handle / Label
+                  </label>
+                  <input
+                    type="text"
+                    value={item.label}
+                    onChange={(e) =>
+                      handleUpdateSocialLink(item.id, 'label', e.target.value)
+                    }
+                    placeholder="e.g. @pcds_socialservices"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs"
+                  />
+                </div>
+
+                <div className="md:col-span-5">
+                  <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                    Profile URL *
+                  </label>
+                  <input
+                    type="url"
+                    value={item.url}
+                    onChange={(e) =>
+                      handleUpdateSocialLink(item.id, 'url', e.target.value)
+                    }
+                    placeholder="https://..."
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs"
+                    required
+                  />
+                </div>
+
+                <div className="md:col-span-1 flex justify-end md:pt-5">
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteSocialLink(item.id)}
+                    className="p-2 rounded-lg text-red-500 hover:bg-red-50 transition-colors cursor-pointer"
+                    title="Remove Social Link"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </form>
