@@ -265,6 +265,24 @@ function isLocalDirty(key: string): boolean {
   }
 }
 
+async function runSupabaseWrite(
+  key: string,
+  op: PromiseLike<{ error: any }>
+): Promise<void> {
+  try {
+    const res = await Promise.race([
+      op,
+      new Promise<{ error: Error }>((resolve) =>
+        setTimeout(() => resolve({ error: new Error('Supabase write timeout') }), 1500)
+      ),
+    ]);
+    if (res?.error) markLocalDirty(key);
+    else clearLocalDirty(key);
+  } catch {
+    markLocalDirty(key);
+  }
+}
+
 // -------------------------------------------------------------
 // CMS DATA SERVICE METHODS
 // -------------------------------------------------------------
@@ -693,37 +711,29 @@ export const CmsService = {
 
   async saveAdvisoryMember(member: AdvisoryMember): Promise<AdvisoryMember> {
     const existing = await this.getAdvisoryTeam();
-    try {
-      const { error } = await supabase.from('advisory_team').upsert({
-        id: member.name.toLowerCase().replace(/[^a-z0-9]/g, '-'),
-        ...member,
-      });
-      if (error) markLocalDirty('advisory_team');
-      else clearLocalDirty('advisory_team');
-    } catch {
-      markLocalDirty('advisory_team');
-    }
     const deleted = getLocal<string[]>('deleted_advisory', []).filter((n) => n !== member.name);
     setLocal('deleted_advisory', deleted);
     const updated = existing.some((m) => m.name.toLowerCase() === member.name.toLowerCase())
       ? existing.map((m) => (m.name.toLowerCase() === member.name.toLowerCase() ? member : m))
       : [...existing, member];
     setLocal('advisory_team', updated);
+    await runSupabaseWrite(
+      'advisory_team',
+      supabase.from('advisory_team').upsert({
+        id: member.name.toLowerCase().replace(/[^a-z0-9]/g, '-'),
+        ...member,
+      })
+    );
     return member;
   },
 
   async deleteAdvisoryMember(name: string): Promise<boolean> {
     const existing = await this.getAdvisoryTeam();
     const id = name.toLowerCase().replace(/[^a-z0-9]/g, '-');
-    try {
-      const { error } = await supabase.from('advisory_team').delete().eq('id', id);
-      if (error) markLocalDirty('advisory_team');
-    } catch {
-      markLocalDirty('advisory_team');
-    }
     const deleted = Array.from(new Set([...getLocal<string[]>('deleted_advisory', []), name]));
     setLocal('deleted_advisory', deleted);
     setLocal('advisory_team', existing.filter((m) => m.name !== name));
+    await runSupabaseWrite('advisory_team', supabase.from('advisory_team').delete().eq('id', id));
     return true;
   },
 
@@ -760,43 +770,22 @@ export const CmsService = {
 
   async saveSponsor(sponsor: SponsorRecord): Promise<SponsorRecord> {
     const existing = await this.getSponsors();
-    try {
-      const { error } = await supabase.from('sponsors_partners').upsert(sponsor);
-      if (error) {
-        console.warn('Supabase sponsor upsert error:', error);
-        markLocalDirty('sponsors');
-      } else {
-        clearLocalDirty('sponsors');
-      }
-    } catch (err) {
-      console.warn('Supabase sponsor upsert exception:', err);
-      markLocalDirty('sponsors');
-    }
     const deleted = getLocal<string[]>('deleted_sponsors', []).filter((id) => id !== sponsor.id);
     setLocal('deleted_sponsors', deleted);
     const updated = existing.some((s) => s.id === sponsor.id)
       ? existing.map((s) => (s.id === sponsor.id ? sponsor : s))
       : [...existing, sponsor];
     setLocal('sponsors', updated);
+    await runSupabaseWrite('sponsors', supabase.from('sponsors_partners').upsert(sponsor));
     return sponsor;
   },
 
   async deleteSponsor(id: string): Promise<boolean> {
     const existing = await this.getSponsors();
-    try {
-      const { error } = await supabase.from('sponsors_partners').delete().eq('id', id);
-      if (error) {
-        console.warn('Supabase sponsor delete error:', error);
-        markLocalDirty('sponsors');
-      } else {
-        clearLocalDirty('sponsors');
-      }
-    } catch {
-      markLocalDirty('sponsors');
-    }
     const deleted = Array.from(new Set([...getLocal<string[]>('deleted_sponsors', []), id]));
     setLocal('deleted_sponsors', deleted);
     setLocal('sponsors', existing.filter((s) => s.id !== id));
+    await runSupabaseWrite('sponsors', supabase.from('sponsors_partners').delete().eq('id', id));
     return true;
   },
 
@@ -1023,17 +1012,14 @@ export const CmsService = {
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent('pcds-settings-updated', { detail: settings }));
     }
-    try {
-      const { error } = await supabase.from('website_settings').upsert({
+    await runSupabaseWrite(
+      'settings',
+      supabase.from('website_settings').upsert({
         key: 'org_info',
         value: settings,
         updated_at: new Date().toISOString(),
-      });
-      if (error) markLocalDirty('settings');
-      else clearLocalDirty('settings');
-    } catch {
-      markLocalDirty('settings');
-    }
+      })
+    );
   },
 
   // 12. ONE-CLICK DATABASE SEEDER (Seeds Supabase from pcdsData)

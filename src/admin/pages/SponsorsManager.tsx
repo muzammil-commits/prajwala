@@ -133,7 +133,7 @@ export const SponsorsManager: React.FC = () => {
       setTimeout(() => {
         setEditingItem(null);
         setSaveSuccess(null);
-      }, 700);
+      }, 200);
     } catch (err: any) {
       setErrorMsg(err.message || 'Failed to save sponsor.');
     } finally {
