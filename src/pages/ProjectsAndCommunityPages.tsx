@@ -457,6 +457,31 @@ export const GalleryPage: React.FC = () => {
 
 export const DonatePage: React.FC = () => {
   const [copied, setCopied] = useState<string | null>(null);
+  const [settings, setSettings] = useState(ORG_INFO);
+
+  useEffect(() => {
+    const load = () => {
+      CmsService.getSettings()
+        .then((data) => {
+          if (data) setSettings({ ...ORG_INFO, ...data, bank: { ...ORG_INFO.bank, ...(data.bank || {}) } });
+        })
+        .catch(() => {});
+    };
+    load();
+    const unsubRealtime = CmsService.subscribeToCmsChanges(load);
+    const onUpdated = (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      if (detail) setSettings({ ...ORG_INFO, ...detail, bank: { ...ORG_INFO.bank, ...(detail.bank || {}) } });
+      else load();
+    };
+    window.addEventListener('pcds-settings-updated', onUpdated);
+    window.addEventListener('storage', load);
+    return () => {
+      unsubRealtime();
+      window.removeEventListener('pcds-settings-updated', onUpdated);
+      window.removeEventListener('storage', load);
+    };
+  }, []);
 
   const copy = (val: string, key: string) => {
     navigator.clipboard.writeText(val);
@@ -483,9 +508,9 @@ export const DonatePage: React.FC = () => {
               />
               <p className="mt-4 text-sm font-bold text-[#082F70]">Scan &amp; Support Our Mission</p>
               <div className="mt-2 inline-flex items-center gap-2 bg-[#F3F8FC] px-4 py-2 rounded-xl border border-[#0753A6]/20">
-                <span className="font-mono font-bold text-sm text-[#14294A]">{ORG_INFO.bank.upiId}</span>
+                <span className="font-mono font-bold text-sm text-[#14294A]">{settings.bank.upiId}</span>
                 <button
-                  onClick={() => copy(ORG_INFO.bank.upiId, 'upi')}
+                  onClick={() => copy(settings.bank.upiId, 'upi')}
                   className="inline-flex items-center gap-1 text-xs font-bold text-[#078B3B] cursor-pointer"
                 >
                   {copied === 'upi' ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
@@ -505,19 +530,19 @@ export const DonatePage: React.FC = () => {
               <div className="space-y-4 bg-[#EDF8EF]/65 rounded-2xl p-5 border border-[#078B3B]/20 text-sm">
                 <div>
                   <div className="text-xs text-[#63738B]">Account Name</div>
-                  <div className="font-bold text-[#082F70]">{ORG_INFO.bank.accountName}</div>
+                  <div className="font-bold text-[#082F70]">{settings.bank.accountName}</div>
                 </div>
                 <div>
                   <div className="text-xs text-[#63738B]">Bank Name</div>
-                  <div className="font-bold text-[#14294A]">{ORG_INFO.bank.bankName}</div>
+                  <div className="font-bold text-[#14294A]">{settings.bank.bankName}</div>
                 </div>
                 <div className="flex items-center justify-between">
                   <div>
                     <div className="text-xs text-[#63738B]">Account Number</div>
-                    <div className="font-mono font-bold text-base text-[#082F70]">{ORG_INFO.bank.accountNo}</div>
+                    <div className="font-mono font-bold text-base text-[#082F70]">{settings.bank.accountNo}</div>
                   </div>
                   <button
-                    onClick={() => copy(ORG_INFO.bank.accountNo, 'acc')}
+                    onClick={() => copy(settings.bank.accountNo, 'acc')}
                     className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-bold text-[#078B3B] cursor-pointer"
                   >
                     {copied === 'acc' ? 'Copied' : 'Copy'}
@@ -526,10 +551,10 @@ export const DonatePage: React.FC = () => {
                 <div className="flex items-center justify-between">
                   <div>
                     <div className="text-xs text-[#63738B]">IFSC Code</div>
-                    <div className="font-mono font-bold text-base text-[#082F70]">{ORG_INFO.bank.ifsc}</div>
+                    <div className="font-mono font-bold text-base text-[#082F70]">{settings.bank.ifsc}</div>
                   </div>
                   <button
-                    onClick={() => copy(ORG_INFO.bank.ifsc, 'ifsc')}
+                    onClick={() => copy(settings.bank.ifsc, 'ifsc')}
                     className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-bold text-[#078B3B] cursor-pointer"
                   >
                     {copied === 'ifsc' ? 'Copied' : 'Copy'}
@@ -537,7 +562,7 @@ export const DonatePage: React.FC = () => {
                 </div>
                 <div>
                   <div className="text-xs text-[#63738B]">Branch</div>
-                  <div className="font-bold text-[#14294A]">{ORG_INFO.bank.branch}</div>
+                  <div className="font-bold text-[#14294A]">{settings.bank.branch}</div>
                 </div>
               </div>
 

@@ -728,6 +728,7 @@ export const ADVISORY_TEAM: AdvisoryMember[] = [
     role: 'Medical Laboratory Professionals',
     responsibilities:
       'Assist in diagnostic services, health screening camps, laboratory investigations, and medical reporting.',
+    image: '/images/real/advisory/dr-sahan-kumar.jpg',
     clinic: 'RAFA LABS, R.Agraharam, Guntur',
   },
   {

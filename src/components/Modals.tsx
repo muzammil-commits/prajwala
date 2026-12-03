@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { ORG_INFO, GalleryItem } from '../data/pcdsData';
+import { CmsService } from '../lib/cmsDataService';
 
 export interface PreviewModalData {
   title: string;
@@ -31,7 +32,32 @@ export const DonateModal: React.FC<{ isOpen: boolean; onClose: () => void }> = (
   onClose,
 }) => {
   const [copiedField, setCopiedField] = useState<string | null>(null);
+  const [settings, setSettings] = useState(ORG_INFO);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const load = () => {
+      CmsService.getSettings()
+        .then((data) => {
+          if (data) setSettings({ ...ORG_INFO, ...data, bank: { ...ORG_INFO.bank, ...(data.bank || {}) } });
+        })
+        .catch(() => {});
+    };
+    load();
+    const unsubRealtime = CmsService.subscribeToCmsChanges(load);
+    const onUpdated = (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      if (detail) setSettings({ ...ORG_INFO, ...detail, bank: { ...ORG_INFO.bank, ...(detail.bank || {}) } });
+      else load();
+    };
+    window.addEventListener('pcds-settings-updated', onUpdated);
+    window.addEventListener('storage', load);
+    return () => {
+      unsubRealtime();
+      window.removeEventListener('pcds-settings-updated', onUpdated);
+      window.removeEventListener('storage', load);
+    };
+  }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -94,10 +120,10 @@ export const DonateModal: React.FC<{ isOpen: boolean; onClose: () => void }> = (
                 <p className="mt-3 text-xs font-semibold text-[#082F70]">Scan &amp; Support Our Mission</p>
                 <div className="mt-2 flex items-center gap-2 bg-white px-3 py-1.5 rounded-lg border border-slate-200">
                   <span className="text-xs font-mono font-semibold text-[#14294A]">
-                    {ORG_INFO.bank.upiId}
+                    {settings.bank.upiId}
                   </span>
                   <button
-                    onClick={() => copyText(ORG_INFO.bank.upiId, 'upi')}
+                    onClick={() => copyText(settings.bank.upiId, 'upi')}
                     className="inline-flex items-center gap-1 text-xs font-semibold text-[#078B3B] hover:text-[#082F70] cursor-pointer"
                   >
                     {copiedField === 'upi' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
@@ -114,19 +140,19 @@ export const DonateModal: React.FC<{ isOpen: boolean; onClose: () => void }> = (
                 <div className="bg-[#EDF8EF] border border-[#078B3B]/20 rounded-xl p-4 space-y-2 text-xs sm:text-sm">
                   <div>
                     <span className="text-[#63738B] block text-xs">Account Name</span>
-                    <span className="font-semibold text-[#14294A]">{ORG_INFO.bank.accountName}</span>
+                    <span className="font-semibold text-[#14294A]">{settings.bank.accountName}</span>
                   </div>
                   <div>
                     <span className="text-[#63738B] block text-xs">Bank Name</span>
-                    <span className="font-semibold text-[#14294A]">{ORG_INFO.bank.bankName}</span>
+                    <span className="font-semibold text-[#14294A]">{settings.bank.bankName}</span>
                   </div>
                   <div className="flex items-center justify-between gap-2">
                     <div>
                       <span className="text-[#63738B] block text-xs">Account Number</span>
-                      <span className="font-mono font-bold text-[#082F70]">{ORG_INFO.bank.accountNo}</span>
+                      <span className="font-mono font-bold text-[#082F70]">{settings.bank.accountNo}</span>
                     </div>
                     <button
-                      onClick={() => copyText(ORG_INFO.bank.accountNo, 'acc')}
+                      onClick={() => copyText(settings.bank.accountNo, 'acc')}
                       className="text-xs px-2 py-1 rounded bg-white border border-slate-200 text-[#078B3B] font-semibold hover:bg-slate-50 cursor-pointer"
                     >
                       {copiedField === 'acc' ? 'Copied' : 'Copy'}
@@ -135,10 +161,10 @@ export const DonateModal: React.FC<{ isOpen: boolean; onClose: () => void }> = (
                   <div className="flex items-center justify-between gap-2">
                     <div>
                       <span className="text-[#63738B] block text-xs">IFSC Code</span>
-                      <span className="font-mono font-bold text-[#082F70]">{ORG_INFO.bank.ifsc}</span>
+                      <span className="font-mono font-bold text-[#082F70]">{settings.bank.ifsc}</span>
                     </div>
                     <button
-                      onClick={() => copyText(ORG_INFO.bank.ifsc, 'ifsc')}
+                      onClick={() => copyText(settings.bank.ifsc, 'ifsc')}
                       className="text-xs px-2 py-1 rounded bg-white border border-slate-200 text-[#078B3B] font-semibold hover:bg-slate-50 cursor-pointer"
                     >
                       {copiedField === 'ifsc' ? 'Copied' : 'Copy'}
@@ -146,12 +172,12 @@ export const DonateModal: React.FC<{ isOpen: boolean; onClose: () => void }> = (
                   </div>
                   <div>
                     <span className="text-[#63738B] block text-xs">Branch</span>
-                    <span className="font-semibold text-[#14294A]">{ORG_INFO.bank.branch}</span>
+                    <span className="font-semibold text-[#14294A]">{settings.bank.branch}</span>
                   </div>
                 </div>
                 <p className="text-xs text-[#63738B] flex items-center gap-1.5">
                   <CreditCard className="w-3.5 h-3.5 text-[#0753A6]" />
-                  <span>Registered 12A &amp; 80G Tax-Exempt NGO (Regd No: 240/2019)</span>
+                  <span>Registered 12A &amp; 80G Tax-Exempt NGO (Regd No: {settings.regNumber})</span>
                 </p>
               </div>
             </div>

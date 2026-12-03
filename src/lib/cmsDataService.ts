@@ -696,7 +696,19 @@ export const CmsService = {
     for (const def of ADVISORY_TEAM) {
       if (deleted.includes(def.name)) continue;
       const override = rows.find((r) => r.name.toLowerCase() === def.name.toLowerCase());
-      merged.push(override ? { ...def, ...override } : def);
+      if (override) {
+        const hasCustomImage =
+          override.image &&
+          override.image.trim() !== '' &&
+          override.image !== '/assets/logo/pcds-logo.png';
+        merged.push({
+          ...def,
+          ...override,
+          image: hasCustomImage ? override.image : def.image,
+        });
+      } else {
+        merged.push(def);
+      }
     }
     for (const r of rows) {
       if (
