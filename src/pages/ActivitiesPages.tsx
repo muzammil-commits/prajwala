@@ -48,7 +48,11 @@ export const MajorActivitiesPage: React.FC = () => {
                     src={act.image}
                     alt={act.title}
                     loading="lazy"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    className={`w-full h-full ${
+                      act.slug === 'sparsha-counselling'
+                        ? 'object-contain bg-white p-1.5'
+                        : 'object-cover'
+                    } group-hover:scale-105 transition-transform duration-500`}
                   />
                   <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-[#082F70]/85 text-white text-xs font-semibold">
                     {act.category}
@@ -203,13 +207,32 @@ export const ActivityDetailPage: React.FC = () => {
       <section className="py-14 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <ScrollReveal direction="left" className="lg:col-span-6">
-            <div className="rounded-3xl overflow-hidden shadow-xl border border-slate-200 bg-white">
-              <img
-                src={activity.image}
-                alt={activity.title}
-                className="w-full h-72 sm:h-96 object-cover"
-              />
-            </div>
+            {activity.slug === 'sparsha-counselling' ? (
+              <div className="rounded-3xl overflow-hidden shadow-2xl border-2 border-[#078B3B]/25 bg-gradient-to-br from-[#082F70]/5 via-white to-[#078B3B]/10 p-2.5 sm:p-4">
+                <div className="rounded-2xl overflow-hidden bg-white shadow-md border border-slate-100">
+                  <img
+                    src={activity.image}
+                    alt={activity.title}
+                    className="w-full h-auto object-contain"
+                  />
+                </div>
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-2 text-xs font-bold text-[#082F70]">
+                  <span className="inline-flex items-center gap-1.5 text-[#078B3B]">
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>Listen • Support • Empower</span>
+                  </span>
+                  <span className="text-[#0753A6]">Helpline: +91 95020 46096</span>
+                </div>
+              </div>
+            ) : (
+              <div className="rounded-3xl overflow-hidden shadow-xl border border-slate-200 bg-white">
+                <img
+                  src={activity.image}
+                  alt={activity.title}
+                  className="w-full h-72 sm:h-96 object-cover"
+                />
+              </div>
+            )}
           </ScrollReveal>
 
           <ScrollReveal direction="right" className="lg:col-span-6 space-y-5 bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-slate-100">

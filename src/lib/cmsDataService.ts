@@ -192,6 +192,26 @@ function setLocal<T>(key: string, data: T): void {
   }
 }
 
+function markLocalDirty(key: string): void {
+  try {
+    localStorage.setItem(STORAGE_PREFIX + 'dirty_' + key, '1');
+  } catch {}
+}
+
+function clearLocalDirty(key: string): void {
+  try {
+    localStorage.removeItem(STORAGE_PREFIX + 'dirty_' + key);
+  } catch {}
+}
+
+function isLocalDirty(key: string): boolean {
+  try {
+    return localStorage.getItem(STORAGE_PREFIX + 'dirty_' + key) === '1';
+  } catch {
+    return false;
+  }
+}
+
 // -------------------------------------------------------------
 // CMS DATA SERVICE METHODS
 // -------------------------------------------------------------
@@ -199,35 +219,39 @@ function setLocal<T>(key: string, data: T): void {
 export const CmsService = {
   // 1. HERO SLIDES
   async getHeroSlides(): Promise<HeroSlideRecord[]> {
-    try {
-      const { data, error } = await supabase
-        .from('hero_slides')
-        .select('*')
-        .eq('is_active', true)
-        .order('display_order', { ascending: true });
+    if (!isLocalDirty('hero_slides')) {
+      try {
+        const { data, error } = await supabase
+          .from('hero_slides')
+          .select('*')
+          .eq('is_active', true)
+          .order('display_order', { ascending: true });
 
-      if (!error && data && data.length > 0) {
-        setLocal('hero_slides', data);
-        return data as HeroSlideRecord[];
+        if (!error && data && data.length > 0) {
+          setLocal('hero_slides', data);
+          return data as HeroSlideRecord[];
+        }
+      } catch (err) {
+        console.warn('Supabase fetch failed, falling back to cached/local:', err);
       }
-    } catch (err) {
-      console.warn('Supabase fetch failed, falling back to cached/local:', err);
     }
     return getLocal<HeroSlideRecord[]>('hero_slides', INITIAL_HERO_SLIDES);
   },
 
   async getAllHeroSlides(): Promise<HeroSlideRecord[]> {
-    try {
-      const { data, error } = await supabase
-        .from('hero_slides')
-        .select('*')
-        .order('display_order', { ascending: true });
+    if (!isLocalDirty('hero_slides')) {
+      try {
+        const { data, error } = await supabase
+          .from('hero_slides')
+          .select('*')
+          .order('display_order', { ascending: true });
 
-      if (!error && data && data.length > 0) {
-        setLocal('hero_slides_all', data);
-        return data as HeroSlideRecord[];
-      }
-    } catch {}
+        if (!error && data && data.length > 0) {
+          setLocal('hero_slides_all', data);
+          return data as HeroSlideRecord[];
+        }
+      } catch {}
+    }
     return getLocal<HeroSlideRecord[]>('hero_slides_all', INITIAL_HERO_SLIDES);
   },
 
@@ -251,8 +275,11 @@ export const CmsService = {
     };
 
     try {
-      await supabase.from('hero_slides').upsert(newSlide);
+      const { error } = await supabase.from('hero_slides').upsert(newSlide);
+      if (error) markLocalDirty('hero_slides');
+      else clearLocalDirty('hero_slides');
     } catch (err) {
+      markLocalDirty('hero_slides');
       console.warn('Supabase upsert failed, updating local copy:', err);
     }
 
@@ -266,8 +293,12 @@ export const CmsService = {
 
   async deleteHeroSlide(id: string): Promise<boolean> {
     try {
-      await supabase.from('hero_slides').delete().eq('id', id);
-    } catch {}
+      const { error } = await supabase.from('hero_slides').delete().eq('id', id);
+      if (error) markLocalDirty('hero_slides');
+      else clearLocalDirty('hero_slides');
+    } catch {
+      markLocalDirty('hero_slides');
+    }
     const existing = await this.getAllHeroSlides();
     const updated = existing.filter((s) => s.id !== id);
     setLocal('hero_slides_all', updated);
@@ -277,32 +308,34 @@ export const CmsService = {
 
   // 2. MAJOR ACTIVITIES / SERVICES
   async getActivities(): Promise<ActivityItem[]> {
-    try {
-      const { data, error } = await supabase
-        .from('activities')
-        .select('*')
-        .eq('is_active', true)
-        .order('display_order', { ascending: true });
+    if (!isLocalDirty('activities')) {
+      try {
+        const { data, error } = await supabase
+          .from('activities')
+          .select('*')
+          .eq('is_active', true)
+          .order('display_order', { ascending: true });
 
-      if (!error && data && data.length > 0) {
-        const mapped: ActivityItem[] = data.map((d: any) => ({
-          slug: d.slug,
-          title: d.title,
-          shortTitle: d.short_title,
-          category: d.category,
-          summary: d.summary,
-          fullDescription: d.full_description || [],
-          image: d.image,
-          galleryImages: d.gallery_images || [],
-          highlights: d.highlights || [],
-          metrics: d.metrics || [],
-        }));
-        const missing = ACTIVITIES.filter((a) => !mapped.some((m) => m.slug === a.slug));
-        const merged = [...mapped, ...missing];
-        setLocal('activities', merged);
-        return merged;
-      }
-    } catch {}
+        if (!error && data && data.length > 0) {
+          const mapped: ActivityItem[] = data.map((d: any) => ({
+            slug: d.slug,
+            title: d.title,
+            shortTitle: d.short_title,
+            category: d.category,
+            summary: d.summary,
+            fullDescription: d.full_description || [],
+            image: d.image,
+            galleryImages: d.gallery_images || [],
+            highlights: d.highlights || [],
+            metrics: d.metrics || [],
+          }));
+          const missing = ACTIVITIES.filter((a) => !mapped.some((m) => m.slug === a.slug));
+          const merged = [...mapped, ...missing];
+          setLocal('activities', merged);
+          return merged;
+        }
+      } catch {}
+    }
     const localActs = getLocal<ActivityItem[]>('activities', ACTIVITIES);
     const missing = ACTIVITIES.filter((a) => !localActs.some((m) => m.slug === a.slug));
     return missing.length > 0 ? [...localActs, ...missing] : localActs;
@@ -325,11 +358,15 @@ export const CmsService = {
       updated_at: new Date().toISOString(),
     };
 
-    try {
-      await supabase.from('activities').upsert(dbPayload);
-    } catch {}
-
     const existing = await this.getActivities();
+    try {
+      const { error } = await supabase.from('activities').upsert(dbPayload);
+      if (error) markLocalDirty('activities');
+      else clearLocalDirty('activities');
+    } catch {
+      markLocalDirty('activities');
+    }
+
     const updated = existing.some((a) => a.slug === activity.slug)
       ? existing.map((a) => (a.slug === activity.slug ? activity : a))
       : [...existing, activity];
@@ -338,10 +375,14 @@ export const CmsService = {
   },
 
   async deleteActivity(slug: string): Promise<boolean> {
-    try {
-      await supabase.from('activities').delete().eq('slug', slug);
-    } catch {}
     const existing = await this.getActivities();
+    try {
+      const { error } = await supabase.from('activities').delete().eq('slug', slug);
+      if (error) markLocalDirty('activities');
+      else clearLocalDirty('activities');
+    } catch {
+      markLocalDirty('activities');
+    }
     const updated = existing.filter((a) => a.slug !== slug);
     setLocal('activities', updated);
     return true;
@@ -349,25 +390,27 @@ export const CmsService = {
 
   // 3. GALLERY ITEMS
   async getGalleryItems(): Promise<GalleryItem[]> {
-    try {
-      const { data, error } = await supabase
-        .from('gallery_items')
-        .select('*')
-        .eq('is_active', true)
-        .order('display_order', { ascending: true });
+    if (!isLocalDirty('gallery_items')) {
+      try {
+        const { data, error } = await supabase
+          .from('gallery_items')
+          .select('*')
+          .eq('is_active', true)
+          .order('display_order', { ascending: true });
 
-      if (!error && data && data.length > 0) {
-        const mapped: GalleryItem[] = data.map((d: any) => ({
-          id: d.id,
-          title: d.title,
-          category: d.category,
-          image: d.image,
-          caption: d.caption,
-        }));
-        setLocal('gallery_items', mapped);
-        return mapped;
-      }
-    } catch {}
+        if (!error && data && data.length > 0) {
+          const mapped: GalleryItem[] = data.map((d: any) => ({
+            id: d.id,
+            title: d.title,
+            category: d.category,
+            image: d.image,
+            caption: d.caption,
+          }));
+          setLocal('gallery_items', mapped);
+          return mapped;
+        }
+      } catch {}
+    }
     return getLocal<GalleryItem[]>('gallery_items', GALLERY_ITEMS);
   },
 
@@ -383,11 +426,15 @@ export const CmsService = {
       updated_at: new Date().toISOString(),
     };
 
-    try {
-      await supabase.from('gallery_items').upsert(payload);
-    } catch {}
-
     const existing = await this.getGalleryItems();
+    try {
+      const { error } = await supabase.from('gallery_items').upsert(payload);
+      if (error) markLocalDirty('gallery_items');
+      else clearLocalDirty('gallery_items');
+    } catch {
+      markLocalDirty('gallery_items');
+    }
+
     const updated = existing.some((g) => g.id === id)
       ? existing.map((g) => (g.id === id ? { ...item, id } : g))
       : [{ ...item, id }, ...existing];
@@ -396,10 +443,14 @@ export const CmsService = {
   },
 
   async deleteGalleryItem(id: string): Promise<boolean> {
-    try {
-      await supabase.from('gallery_items').delete().eq('id', id);
-    } catch {}
     const existing = await this.getGalleryItems();
+    try {
+      const { error } = await supabase.from('gallery_items').delete().eq('id', id);
+      if (error) markLocalDirty('gallery_items');
+      else clearLocalDirty('gallery_items');
+    } catch {
+      markLocalDirty('gallery_items');
+    }
     const updated = existing.filter((g) => g.id !== id);
     setLocal('gallery_items', updated);
     return true;

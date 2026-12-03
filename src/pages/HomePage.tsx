@@ -861,7 +861,11 @@ export const HomePage: React.FC = () => {
                       src={act.image}
                       alt={act.title}
                       loading="lazy"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      className={`w-full h-full ${
+                        act.slug === 'sparsha-counselling'
+                          ? 'object-contain bg-white p-1.5'
+                          : 'object-cover'
+                      } group-hover:scale-105 transition-transform duration-500`}
                     />
                     <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-[#082F70]/90 text-white text-xs font-semibold backdrop-blur-sm shadow">
                       {act.category}
