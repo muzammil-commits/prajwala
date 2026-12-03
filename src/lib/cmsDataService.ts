@@ -717,31 +717,85 @@ export const CmsService = {
 
   // 7. PARTNERS & SPONSORS
   async getSponsors(): Promise<SponsorRecord[]> {
-    try {
-      const { data, error } = await supabase
-        .from('sponsors_partners')
-        .select('*')
-        .eq('is_active', true)
-        .order('display_order', { ascending: true });
+    const deleted = getLocal<string[]>('deleted_sponsors', []);
+    let rows = getLocal<SponsorRecord[]>('sponsors', INITIAL_SPONSORS);
+    if (!isLocalDirty('sponsors')) {
+      try {
+        const { data, error } = await supabase
+          .from('sponsors_partners')
+          .select('*')
+          .eq('is_active', true)
+          .order('display_order', { ascending: true });
 
-      if (!error && data && data.length > 0) {
-        setLocal('sponsors', data);
-        return data as SponsorRecord[];
-      }
-    } catch {}
-    return getLocal<SponsorRecord[]>('sponsors', INITIAL_SPONSORS);
+        if (!error && data && data.length > 0) {
+          rows = data as SponsorRecord[];
+          setLocal('sponsors', rows);
+        }
+      } catch {}
+    }
+    return rows.filter((s) => !deleted.includes(s.id));
   },
 
   async saveSponsor(sponsor: SponsorRecord): Promise<SponsorRecord> {
-    try {
-      await supabase.from('sponsors_partners').upsert(sponsor);
-    } catch {}
     const existing = await this.getSponsors();
+    try {
+      const { error } = await supabase.from('sponsors_partners').upsert(sponsor);
+      if (error) {
+        console.warn('Supabase sponsor upsert error:', error);
+        markLocalDirty('sponsors');
+      } else {
+        clearLocalDirty('sponsors');
+      }
+    } catch (err) {
+      console.warn('Supabase sponsor upsert exception:', err);
+      markLocalDirty('sponsors');
+    }
+    const deleted = getLocal<string[]>('deleted_sponsors', []).filter((id) => id !== sponsor.id);
+    setLocal('deleted_sponsors', deleted);
     const updated = existing.some((s) => s.id === sponsor.id)
       ? existing.map((s) => (s.id === sponsor.id ? sponsor : s))
       : [...existing, sponsor];
     setLocal('sponsors', updated);
     return sponsor;
+  },
+
+  async deleteSponsor(id: string): Promise<boolean> {
+    const existing = await this.getSponsors();
+    try {
+      const { error } = await supabase.from('sponsors_partners').delete().eq('id', id);
+      if (error) {
+        console.warn('Supabase sponsor delete error:', error);
+        markLocalDirty('sponsors');
+      } else {
+        clearLocalDirty('sponsors');
+      }
+    } catch {
+      markLocalDirty('sponsors');
+    }
+    const deleted = Array.from(new Set([...getLocal<string[]>('deleted_sponsors', []), id]));
+    setLocal('deleted_sponsors', deleted);
+    setLocal('sponsors', existing.filter((s) => s.id !== id));
+    return true;
+  },
+
+  subscribeToCmsChanges(onUpdate: () => void): () => void {
+    try {
+      const channel = supabase
+        .channel('pcds-live-sync')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'advisory_team' }, onUpdate)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'sponsors_partners' }, onUpdate)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'gallery_items' }, onUpdate)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'hero_slides' }, onUpdate)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'activities' }, onUpdate)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'website_settings' }, onUpdate)
+        .subscribe();
+
+      return () => {
+        supabase.removeChannel(channel);
+      };
+    } catch {
+      return () => {};
+    }
   },
 
   // 8. IMPACT METRICS

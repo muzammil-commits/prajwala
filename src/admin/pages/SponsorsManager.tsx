@@ -19,7 +19,10 @@ export const SponsorsManager: React.FC = () => {
   const [sponsors, setSponsors] = useState<SponsorRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [editingItem, setEditingItem] = useState<SponsorRecord | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<SponsorRecord | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -70,7 +73,7 @@ export const SponsorsManager: React.FC = () => {
       branch: 'Guntur',
       tagline: '',
       description: '',
-      logo: '/assets/logo/pcds-logo.png',
+      logo: '',
       highlights: [],
       display_order: sponsors.length + 1,
       is_active: true,
@@ -81,12 +84,21 @@ export const SponsorsManager: React.FC = () => {
   const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setErrorMsg('Please select a valid image file (PNG, JPG, JPEG, WEBP).');
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      setErrorMsg('Image size must be 10 MB or less.');
+      return;
+    }
     setUploading(true);
+    setErrorMsg(null);
     try {
       const res = await uploadToCloudinary(file, 'sponsors');
       setFormLogo(res.secure_url);
     } catch (err: any) {
-      alert(err.message || 'Logo upload failed');
+      setErrorMsg(err.message || 'Logo upload failed');
     } finally {
       setUploading(false);
     }
@@ -94,11 +106,14 @@ export const SponsorsManager: React.FC = () => {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (saving || uploading) return;
     if (!formName.trim()) {
       setErrorMsg('Partner / Sponsor name is required.');
       return;
     }
 
+    setSaving(true);
+    setErrorMsg(null);
     const payload: SponsorRecord = {
       id: editingItem?.id || `sponsor-${Date.now()}`,
       name: formName.trim(),
@@ -106,7 +121,7 @@ export const SponsorsManager: React.FC = () => {
       branch: formBranch.trim(),
       tagline: formTagline.trim(),
       description: formDesc.trim(),
-      logo: formLogo.trim() || '/assets/logo/pcds-logo.png',
+      logo: formLogo.trim(),
       highlights: formHighlights,
       display_order: editingItem?.display_order || sponsors.length + 1,
       is_active: true,
@@ -114,7 +129,7 @@ export const SponsorsManager: React.FC = () => {
 
     try {
       await CmsService.saveSponsor(payload);
-      setSaveSuccess('Sponsor saved successfully!');
+      setSaveSuccess('Partner saved and synced to live website!');
       await loadSponsors();
       setTimeout(() => {
         setEditingItem(null);
@@ -122,6 +137,22 @@ export const SponsorsManager: React.FC = () => {
       }, 700);
     } catch (err: any) {
       setErrorMsg(err.message || 'Failed to save sponsor.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget || deleting) return;
+    setDeleting(true);
+    try {
+      await CmsService.deleteSponsor(deleteTarget.id);
+      setDeleteTarget(null);
+      await loadSponsors();
+    } catch (err: any) {
+      setErrorMsg(err.message || 'Failed to delete partner.');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -211,13 +242,22 @@ export const SponsorsManager: React.FC = () => {
               )}
             </div>
 
-            <div className="mt-5 pt-4 border-t border-slate-100 flex justify-end">
+            <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-end gap-2">
               <button
+                type="button"
                 onClick={() => handleOpenEdit(s)}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 text-blue-700 rounded-xl text-xs font-bold hover:bg-blue-100 cursor-pointer"
               >
                 <Edit className="w-3.5 h-3.5" />
                 <span>Edit Partner</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setDeleteTarget(s)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-red-50 text-red-600 rounded-xl text-xs font-bold hover:bg-red-100 cursor-pointer"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Delete</span>
               </button>
             </div>
           </div>
@@ -310,26 +350,40 @@ export const SponsorsManager: React.FC = () => {
               {/* Logo upload */}
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Partner Logo URL (Cloudinary or Direct)
+                  Partner Logo / Image URL (or Upload)
                 </label>
                 <div className="flex gap-2">
                   <input
                     type="text"
                     value={formLogo}
                     onChange={(e) => setFormLogo(e.target.value)}
+                    placeholder="Upload an image or paste image URL..."
                     className="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs"
                   />
-                  <label className="px-3 py-2 bg-slate-100 rounded-xl text-xs font-bold cursor-pointer">
+                  <label className="px-3 py-2 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-bold cursor-pointer shrink-0">
                     <Upload className="w-3.5 h-3.5 inline mr-1" />
-                    <span>{uploading ? '...' : 'Upload'}</span>
+                    <span>{uploading ? 'Uploading...' : 'Upload'}</span>
                     <input
                       type="file"
                       accept="image/*"
                       onChange={handleLogoUpload}
+                      disabled={uploading}
                       className="hidden"
                     />
                   </label>
                 </div>
+                {errorMsg && (
+                  <p className="mt-1.5 text-xs font-semibold text-red-600">{errorMsg}</p>
+                )}
+                {formLogo && (
+                  <div className="mt-2 h-28 rounded-xl border border-slate-200 bg-slate-50 p-2 flex items-center justify-center overflow-hidden">
+                    <img
+                      src={formLogo}
+                      alt="Partner preview"
+                      className="max-h-full max-w-full object-contain"
+                    />
+                  </div>
+                )}
               </div>
 
               <div>
@@ -402,12 +456,51 @@ export const SponsorsManager: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-[#078B3B] text-white text-xs font-bold"
+                  disabled={saving || uploading}
+                  className="px-4 py-2 rounded-xl bg-[#078B3B] hover:bg-[#067331] text-white text-xs font-bold cursor-pointer disabled:opacity-60"
                 >
-                  Save Partner
+                  {saving ? 'Saving...' : 'Save Partner'}
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Partner Confirmation Modal */}
+      {deleteTarget && (
+        <div className="fixed inset-0 z-50 bg-[#082F70]/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200 p-6 space-y-4">
+            <div className="flex items-center gap-3 text-red-600">
+              <div className="w-10 h-10 rounded-full bg-red-50 flex items-center justify-center shrink-0">
+                <Trash2 className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-base font-black text-[#082F70]">Delete Partner?</h3>
+                <p className="text-xs text-slate-500">This will remove the partner from both Admin and Public Website.</p>
+              </div>
+            </div>
+            <p className="text-xs sm:text-sm text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200">
+              Are you sure you want to delete <strong>{deleteTarget.name}</strong>?
+            </p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setDeleteTarget(null)}
+                disabled={deleting}
+                className="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold text-slate-700 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmDelete}
+                disabled={deleting}
+                className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold cursor-pointer disabled:opacity-60"
+              >
+                {deleting ? 'Deleting...' : 'Confirm Delete'}
+              </button>
+            </div>
           </div>
         </div>
       )}

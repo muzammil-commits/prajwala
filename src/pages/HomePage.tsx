@@ -228,10 +228,12 @@ export const HomePage: React.FC = () => {
         .catch(() => {});
     };
     loadAll();
+    const unsubRealtime = CmsService.subscribeToCmsChanges(loadAll);
     window.addEventListener('pcds-cms-updated', loadAll);
     window.addEventListener('storage', loadAll);
     return () => {
       active = false;
+      unsubRealtime();
       window.removeEventListener('pcds-cms-updated', loadAll);
       window.removeEventListener('storage', loadAll);
     };

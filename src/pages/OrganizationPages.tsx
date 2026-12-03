@@ -55,7 +55,7 @@ import {
 import { CountUpNumber, PageBanner, ScrollReveal, StaggerGrid, StaggerItem } from '../components/MotionPrimitives';
 import { PageRichSections } from '../components/PageRichSections';
 import { LightboxModal } from '../components/Modals';
-import { CmsService } from '../lib/cmsDataService';
+import { CmsService, INITIAL_SPONSORS, SponsorRecord } from '../lib/cmsDataService';
 
 const OBJECTIVE_ICONS: Record<string, React.ReactNode> = {
   GraduationCap: <GraduationCap className="w-7 h-7" />,
@@ -1211,6 +1211,7 @@ export const ImplementationTeamPage: React.FC = () => {
 
 export const AdvisoryTeamPage: React.FC = () => {
   const [advisoryTeam, setAdvisoryTeam] = useState(ADVISORY_TEAM);
+  const [sponsors, setSponsors] = useState<SponsorRecord[]>(INITIAL_SPONSORS);
 
   useEffect(() => {
     const load = () => {
@@ -1219,11 +1220,18 @@ export const AdvisoryTeamPage: React.FC = () => {
           if (rows.length > 0) setAdvisoryTeam(rows);
         })
         .catch(() => {});
+      CmsService.getSponsors()
+        .then((rows) => {
+          setSponsors(rows);
+        })
+        .catch(() => {});
     };
     load();
+    const unsubRealtime = CmsService.subscribeToCmsChanges(load);
     window.addEventListener('pcds-cms-updated', load);
     window.addEventListener('storage', load);
     return () => {
+      unsubRealtime();
       window.removeEventListener('pcds-cms-updated', load);
       window.removeEventListener('storage', load);
     };
@@ -1312,81 +1320,74 @@ export const AdvisoryTeamPage: React.FC = () => {
         </div>
       </ScrollReveal>
 
-      {/* NEW SEPARATE SECTION: DAILY MORNING TIFFIN & BREAKFAST SPONSORSHIP */}
-      <ScrollReveal className="my-14 sm:my-16">
-        <div className="bg-gradient-to-br from-[#FFF9EE] via-white to-[#FDF4DC] rounded-3xl p-6 sm:p-10 border-2 border-[#D4AF37]/50 shadow-xl overflow-hidden relative">
-          {/* Subtle Decorative Glows */}
-          <div className="absolute -top-16 -right-16 w-64 h-64 bg-[#D4AF37]/15 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute -bottom-16 -left-16 w-64 h-64 bg-[#B8860B]/10 rounded-full blur-3xl pointer-events-none" />
+      {/* DYNAMIC PARTNERS & SPONSORS SECTION */}
+      {sponsors.map((sp) => (
+        <ScrollReveal key={sp.id} className="my-10 sm:my-14">
+          <div className="bg-gradient-to-br from-[#FFF9EE] via-white to-[#FDF4DC] rounded-3xl p-6 sm:p-10 border-2 border-[#D4AF37]/50 shadow-xl overflow-hidden relative">
+            <div className="absolute -top-16 -right-16 w-64 h-64 bg-[#D4AF37]/15 rounded-full blur-3xl pointer-events-none" />
+            <div className="absolute -bottom-16 -left-16 w-64 h-64 bg-[#B8860B]/10 rounded-full blur-3xl pointer-events-none" />
 
-          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            {/* Left Column: Malabar Gold & Diamonds Logo Banner Card */}
-            <div className="lg:col-span-5 flex flex-col items-center text-center">
-              <div className="w-full max-w-md rounded-2xl overflow-hidden shadow-xl border-2 border-[#D4AF37]/60 bg-[#7B0B2B] p-2 sm:p-3 hover:scale-[1.02] transition-transform">
-                <img
-                  src="/assets/sponsors/malabar-gold-diamonds.png"
-                  alt="Malabar Gold & Diamonds Guntur Branch Official Daily Tiffin Sponsorship"
-                  className="w-full h-auto object-contain rounded-xl"
-                />
-              </div>
-              <div className="mt-3.5 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#7B0B2B] text-white text-xs font-bold tracking-wider uppercase shadow-md">
-                <span>Malabar Gold &amp; Diamonds • Guntur Branch</span>
-              </div>
-            </div>
-
-            {/* Right Column: Sponsorship Details & Appreciation */}
-            <div className="lg:col-span-7 space-y-4">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#D4AF37]/20 border border-[#D4AF37]/40 text-[#8B6508] text-xs font-extrabold uppercase tracking-wider">
-                <Utensils className="w-3.5 h-3.5 text-[#B8860B]" />
-                <span>Daily Morning Nourishment Programme</span>
-              </div>
-
-              <h3 className="text-2xl sm:text-3xl font-black text-[#082F70] leading-tight">
-                Daily Morning Breakfast &amp; Tiffin Sponsored by{' '}
-                <span className="text-[#991B1B]">Malabar Gold &amp; Diamonds</span> (Guntur Branch)
-              </h3>
-
-              <p className="text-sm sm:text-base text-[#14294A] leading-relaxed">
-                Prajwala Community Development Society (PCDS) expresses our deepest appreciation and gratitude to <strong>Malabar Gold &amp; Diamonds, Guntur Branch</strong> for their compassionate and noble daily sponsorship of fresh, nutritious morning breakfast and tiffin for all elderly residents of the <strong>PCDS Old Age Home</strong> in Guntur.
-              </p>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                <div className="bg-white/90 backdrop-blur rounded-xl p-3.5 border border-[#D4AF37]/35 shadow-sm flex items-start gap-3">
-                  <div className="p-2 rounded-lg bg-[#FFF2CC] text-[#B8860B] shrink-0">
-                    <Sun className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <div className="font-bold text-xs sm:text-sm text-[#082F70]">365 Days Daily Morning Tiffin</div>
-                    <div className="text-xs text-slate-600 mt-0.5">Wholesome, hot, and hygienic meals served every single morning</div>
-                  </div>
+            <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              {/* Left Column: Uploaded Partner Logo / Image */}
+              <div className="lg:col-span-5 flex flex-col items-center text-center">
+                <div
+                  className={`w-full max-w-md rounded-2xl overflow-hidden shadow-xl border-2 border-[#D4AF37]/60 p-2 sm:p-3 hover:scale-[1.02] transition-transform ${
+                    sp.id === 'malabar-gold-guntur' ? 'bg-[#7B0B2B]' : 'bg-white'
+                  }`}
+                >
+                  <img
+                    src={sp.logo || '/assets/logo/pcds-logo.png'}
+                    alt={`${sp.name} Official Partnership`}
+                    className="w-full max-h-64 object-contain rounded-xl mx-auto"
+                    onError={(e) => {
+                      (e.currentTarget as HTMLImageElement).src = '/assets/logo/pcds-logo.png';
+                    }}
+                  />
                 </div>
-
-                <div className="bg-white/90 backdrop-blur rounded-xl p-3.5 border border-[#D4AF37]/35 shadow-sm flex items-start gap-3">
-                  <div className="p-2 rounded-lg bg-[#EDF8EF] text-[#078B3B] shrink-0">
-                    <HeartHandshake className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <div className="font-bold text-xs sm:text-sm text-[#082F70]">Dedicated CSR Partnership</div>
-                    <div className="text-xs text-slate-600 mt-0.5">Sustaining health, dignity, and care for resident senior citizens</div>
-                  </div>
+                <div className="mt-3.5 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#7B0B2B] text-white text-xs font-bold tracking-wider uppercase shadow-md">
+                  <span>
+                    {sp.name}
+                    {sp.branch ? ` • ${sp.branch}` : ''}
+                  </span>
                 </div>
               </div>
 
-              <div className="pt-2 flex flex-wrap items-center gap-2 text-xs font-semibold text-[#082F70]">
-                <span className="px-3 py-1 rounded-full bg-white border border-slate-200 shadow-xs">
-                  📍 Malabar Gold &amp; Diamonds — Guntur Branch
-                </span>
-                <span className="px-3 py-1 rounded-full bg-white border border-slate-200 shadow-xs">
-                  👵 Supporting 25+ Resident Senior Citizens
-                </span>
-                <span className="px-3 py-1 rounded-full bg-white border border-slate-200 shadow-xs">
-                  🍲 PCDS Old Age Home Daily Tiffin Sponsor
-                </span>
+              {/* Right Column: Sponsorship Details & Highlights */}
+              <div className="lg:col-span-7 space-y-4">
+                <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#D4AF37]/20 border border-[#D4AF37]/40 text-[#8B6508] text-xs font-extrabold uppercase tracking-wider">
+                  <Utensils className="w-3.5 h-3.5 text-[#B8860B]" />
+                  <span>{sp.category || 'Community Partnership'}</span>
+                </div>
+
+                <h3 className="text-2xl sm:text-3xl font-black text-[#082F70] leading-tight">
+                  {sp.tagline ? `${sp.tagline} — ` : ''}
+                  <span className="text-[#991B1B]">{sp.name}</span>
+                  {sp.branch ? ` (${sp.branch})` : ''}
+                </h3>
+
+                {sp.description && (
+                  <p className="text-sm sm:text-base text-[#14294A] leading-relaxed">
+                    {sp.description}
+                  </p>
+                )}
+
+                {sp.highlights && sp.highlights.length > 0 && (
+                  <div className="pt-2 flex flex-wrap items-center gap-2 text-xs font-semibold text-[#082F70]">
+                    {sp.highlights.map((hl, idx) => (
+                      <span
+                        key={idx}
+                        className="px-3 py-1.5 rounded-full bg-white border border-slate-200 shadow-xs"
+                      >
+                        ✓ {hl}
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           </div>
-        </div>
-      </ScrollReveal>
+        </ScrollReveal>
+      ))}
 
       {/* Grand Commitment & Gratitude Banner */}
       <ScrollReveal className="mt-14 sm:mt-16 bg-gradient-to-br from-[#082F70] via-[#0753A6] to-[#082F70] rounded-3xl p-8 sm:p-10 text-white shadow-xl relative overflow-hidden">
