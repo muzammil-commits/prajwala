@@ -247,50 +247,87 @@ ALTER TABLE public.media_library ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.website_settings ENABLE ROW LEVEL SECURITY;
 
 -- Public READ policies for active content
+DROP POLICY IF EXISTS "Public Read Hero Slides" ON public.hero_slides;
 CREATE POLICY "Public Read Hero Slides" ON public.hero_slides FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Public Read Activities" ON public.activities;
 CREATE POLICY "Public Read Activities" ON public.activities FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Public Read Gallery" ON public.gallery_items;
 CREATE POLICY "Public Read Gallery" ON public.gallery_items FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Public Read Governing Body" ON public.governing_body;
 CREATE POLICY "Public Read Governing Body" ON public.governing_body FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Public Read Implementation Team" ON public.implementation_team;
 CREATE POLICY "Public Read Implementation Team" ON public.implementation_team FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Public Read Advisory Team" ON public.advisory_team;
 CREATE POLICY "Public Read Advisory Team" ON public.advisory_team FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Public Read Sponsors" ON public.sponsors_partners;
 CREATE POLICY "Public Read Sponsors" ON public.sponsors_partners FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Public Read Impact Metrics" ON public.impact_metrics;
 CREATE POLICY "Public Read Impact Metrics" ON public.impact_metrics FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Public Read Pages" ON public.website_pages;
 CREATE POLICY "Public Read Pages" ON public.website_pages FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Public Read Sections" ON public.website_sections;
 CREATE POLICY "Public Read Sections" ON public.website_sections FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Public Read Published Section Contents" ON public.section_contents;
 CREATE POLICY "Public Read Published Section Contents" ON public.section_contents FOR SELECT USING (status = 'published' AND is_enabled = true);
+DROP POLICY IF EXISTS "Admin Full Section Contents" ON public.section_contents;
 CREATE POLICY "Admin Full Section Contents" ON public.section_contents FOR ALL USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "Admin Full Audit Logs" ON public.content_audit_logs;
 CREATE POLICY "Admin Full Audit Logs" ON public.content_audit_logs FOR ALL USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "Public Read Settings" ON public.website_settings;
 CREATE POLICY "Public Read Settings" ON public.website_settings FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Public Read Media" ON public.media_library;
 CREATE POLICY "Public Read Media" ON public.media_library FOR SELECT USING (true);
 
 -- Public INSERT for contact form
+DROP POLICY IF EXISTS "Public Insert Contact Submissions" ON public.contact_submissions;
 CREATE POLICY "Public Insert Contact Submissions" ON public.contact_submissions FOR INSERT WITH CHECK (true);
 
 -- Authenticated Admin / Anon Key write access for administrative CRUD
--- (Allows full administrative capabilities using Supabase Client)
+DROP POLICY IF EXISTS "Admin Full Hero Slides" ON public.hero_slides;
 CREATE POLICY "Admin Full Hero Slides" ON public.hero_slides FOR ALL USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "Admin Full Activities" ON public.activities;
 CREATE POLICY "Admin Full Activities" ON public.activities FOR ALL USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "Admin Full Gallery" ON public.gallery_items;
 CREATE POLICY "Admin Full Gallery" ON public.gallery_items FOR ALL USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "Admin Full Governing Body" ON public.governing_body;
 CREATE POLICY "Admin Full Governing Body" ON public.governing_body FOR ALL USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "Admin Full Implementation Team" ON public.implementation_team;
 CREATE POLICY "Admin Full Implementation Team" ON public.implementation_team FOR ALL USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "Admin Full Advisory Team" ON public.advisory_team;
 CREATE POLICY "Admin Full Advisory Team" ON public.advisory_team FOR ALL USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "Admin Full Sponsors" ON public.sponsors_partners;
 CREATE POLICY "Admin Full Sponsors" ON public.sponsors_partners FOR ALL USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "Admin Full Impact Metrics" ON public.impact_metrics;
 CREATE POLICY "Admin Full Impact Metrics" ON public.impact_metrics FOR ALL USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "Admin Full Pages" ON public.website_pages;
 CREATE POLICY "Admin Full Pages" ON public.website_pages FOR ALL USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "Admin Full Sections" ON public.website_sections;
 CREATE POLICY "Admin Full Sections" ON public.website_sections FOR ALL USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "Admin Full Settings" ON public.website_settings;
 CREATE POLICY "Admin Full Settings" ON public.website_settings FOR ALL USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "Admin Full Media" ON public.media_library;
 CREATE POLICY "Admin Full Media" ON public.media_library FOR ALL USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "Admin Full Contact Submissions" ON public.contact_submissions;
 CREATE POLICY "Admin Full Contact Submissions" ON public.contact_submissions FOR ALL USING (true) WITH CHECK (true);
 
--- Realtime Publication for instant content synchronization
-ALTER PUBLICATION supabase_realtime ADD TABLE public.hero_slides;
-ALTER PUBLICATION supabase_realtime ADD TABLE public.activities;
-ALTER PUBLICATION supabase_realtime ADD TABLE public.gallery_items;
-ALTER PUBLICATION supabase_realtime ADD TABLE public.advisory_team;
-ALTER PUBLICATION supabase_realtime ADD TABLE public.sponsors_partners;
-ALTER PUBLICATION supabase_realtime ADD TABLE public.impact_metrics;
-ALTER PUBLICATION supabase_realtime ADD TABLE public.website_sections;
-ALTER PUBLICATION supabase_realtime ADD TABLE public.website_settings;
+-- Realtime Publication (safe if already added)
+DO $$
+DECLARE
+  tbl TEXT;
+BEGIN
+  FOREACH tbl IN ARRAY ARRAY[
+    'hero_slides', 'activities', 'gallery_items', 'advisory_team',
+    'sponsors_partners', 'impact_metrics', 'website_sections',
+    'section_contents', 'website_settings'
+  ]
+  LOOP
+    BEGIN
+      EXECUTE format('ALTER PUBLICATION supabase_realtime ADD TABLE public.%I', tbl);
+    EXCEPTION WHEN duplicate_object THEN
+      NULL;
+    END;
+  END LOOP;
+END $$;
 
 -- Grant schema & table permissions to anon and authenticated roles
 GRANT USAGE ON SCHEMA public TO anon, authenticated;

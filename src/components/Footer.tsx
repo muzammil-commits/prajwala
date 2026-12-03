@@ -90,17 +90,17 @@ export const Footer: React.FC<{ onOpenDonate: () => void }> = ({ onOpenDonate })
     {/* Curved Green & Blue Top Wave matching image copy 32.png */}
     <div className="w-full h-3 bg-gradient-to-r from-[#078B3B] via-[#36A852] to-[#0753A6]" />
 
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-6">
       {/* Brand */}
-      <div className="space-y-4">
-        <div className="flex items-center gap-3.5">
+      <div className="space-y-4 lg:col-span-4">
+        <div className="flex items-center gap-4">
           <img
             src="/assets/logo/pcds-logo.png"
             alt="PCDS Official Logo"
-            className="w-16 h-16 sm:w-18 sm:h-18 rounded-full bg-white object-contain p-1 shadow-lg ring-2 ring-[#36A852]/40 shrink-0"
+            className="w-24 h-24 rounded-full bg-white object-contain p-1 shadow-lg ring-2 ring-[#36A852]/40 shrink-0"
           />
           <div className="min-w-0">
-            <div className="font-bold text-sm leading-snug">
+            <div className="font-bold text-sm sm:text-base leading-snug">
               PRAJWALA COMMUNITY<br />DEVELOPMENT SOCIETY
             </div>
             <div className="text-[11px] text-[#36A852] font-semibold tracking-wider uppercase mt-0.5">
@@ -121,40 +121,41 @@ export const Footer: React.FC<{ onOpenDonate: () => void }> = ({ onOpenDonate })
         </button>
       </div>
 
-      {/* Quick Links */}
-      <div>
-        <h3 className="text-sm font-bold uppercase tracking-wider text-[#36A852] mb-4">
-          Quick Links
-        </h3>
-        <ul className="space-y-2.5 text-sm text-white/85">
-          <li><Link to="/" className="hover:text-white transition-colors">Home</Link></li>
-          <li><Link to="/major-activities" className="hover:text-white transition-colors">Major Activities</Link></li>
-          <li><Link to="/future-plans" className="hover:text-white transition-colors">Future Plans</Link></li>
-          <li><Link to="/gallery" className="hover:text-white transition-colors">Gallery</Link></li>
-          <li><Link to="/donate" className="hover:text-white transition-colors">Donate Now</Link></li>
-          <li><Link to="/contact" className="hover:text-white transition-colors">Contact Us</Link></li>
-        </ul>
-      </div>
+      {/* Quick Links & Organization (tightly grouped) */}
+      <div className="lg:col-span-5 grid grid-cols-2 gap-4">
+        <div>
+          <h3 className="text-sm font-bold uppercase tracking-wider text-[#36A852] mb-4">
+            Quick Links
+          </h3>
+          <ul className="space-y-2.5 text-sm text-white/85">
+            <li><Link to="/" className="hover:text-white transition-colors">Home</Link></li>
+            <li><Link to="/major-activities" className="hover:text-white transition-colors">Major Activities</Link></li>
+            <li><Link to="/future-plans" className="hover:text-white transition-colors">Future Plans</Link></li>
+            <li><Link to="/gallery" className="hover:text-white transition-colors">Gallery</Link></li>
+            <li><Link to="/donate" className="hover:text-white transition-colors">Donate Now</Link></li>
+            <li><Link to="/contact" className="hover:text-white transition-colors">Contact Us</Link></li>
+          </ul>
+        </div>
 
-      {/* Organization Links */}
-      <div>
-        <h3 className="text-sm font-bold uppercase tracking-wider text-[#36A852] mb-4">
-          Organization
-        </h3>
-        <ul className="space-y-2.5 text-sm text-white/85">
-          <li><Link to="/organization/about-us" className="hover:text-white transition-colors">About Us</Link></li>
-          <li><Link to="/organization/vision-mission" className="hover:text-white transition-colors">Vision, Mission &amp; Values</Link></li>
-          <li><Link to="/organization/objectives" className="hover:text-white transition-colors">Objectives</Link></li>
-          <li><Link to="/organization/target-beneficiaries" className="hover:text-white transition-colors">Target Beneficiaries</Link></li>
-          <li><Link to="/organization/impact-achievements" className="hover:text-white transition-colors">Impact &amp; Achievements</Link></li>
-          <li><Link to="/organization/awards" className="hover:text-white transition-colors">Awards &amp; Recognitions</Link></li>
-          <li><Link to="/organization/legal-information" className="hover:text-white transition-colors">Legal Information (12A / 80G)</Link></li>
-          <li><Link to="/organization/structure" className="hover:text-white transition-colors">Organization Structure &amp; Team</Link></li>
-        </ul>
+        <div>
+          <h3 className="text-sm font-bold uppercase tracking-wider text-[#36A852] mb-4">
+            Organization
+          </h3>
+          <ul className="space-y-2.5 text-sm text-white/85">
+            <li><Link to="/organization/about-us" className="hover:text-white transition-colors">About Us</Link></li>
+            <li><Link to="/organization/vision-mission" className="hover:text-white transition-colors">Vision, Mission &amp; Values</Link></li>
+            <li><Link to="/organization/objectives" className="hover:text-white transition-colors">Objectives</Link></li>
+            <li><Link to="/organization/target-beneficiaries" className="hover:text-white transition-colors">Target Beneficiaries</Link></li>
+            <li><Link to="/organization/impact-achievements" className="hover:text-white transition-colors">Impact &amp; Achievements</Link></li>
+            <li><Link to="/organization/awards" className="hover:text-white transition-colors">Awards &amp; Recognitions</Link></li>
+            <li><Link to="/organization/legal-information" className="hover:text-white transition-colors">Legal Information (12A / 80G)</Link></li>
+            <li><Link to="/organization/structure" className="hover:text-white transition-colors">Organization Structure &amp; Team</Link></li>
+          </ul>
+        </div>
       </div>
 
       {/* Contact Details */}
-      <div>
+      <div className="lg:col-span-3">
         <h3 className="text-sm font-bold uppercase tracking-wider text-[#36A852] mb-4">
           Contact Us
         </h3>
