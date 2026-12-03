@@ -609,7 +609,7 @@ export const TeamManager: React.FC = () => {
               </div>
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Photo URL (Cloudinary or upload)
+                  Photo URL (or Upload)
                 </label>
                 <div className="flex gap-2">
                   <input
