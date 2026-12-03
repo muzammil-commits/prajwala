@@ -51,6 +51,7 @@ import {
   WHY_SUPPORT_US,
   FOUNDER_INFO,
   TIMELINE_MILESTONES,
+  ImpactMetric,
 } from '../data/pcdsData';
 import { CountUpNumber, PageBanner, ScrollReveal, StaggerGrid, StaggerItem } from '../components/MotionPrimitives';
 import { PageRichSections } from '../components/PageRichSections';
@@ -417,6 +418,33 @@ export const TargetBeneficiariesPage: React.FC = () => (
 
 export const ImpactAchievementsPage: React.FC = () => {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [impactMetrics, setImpactMetrics] = useState<ImpactMetric[]>(IMPACT_METRICS);
+
+  useEffect(() => {
+    const load = () => {
+      CmsService.getImpactMetrics().then(setImpactMetrics).catch(() => {});
+    };
+    load();
+    const unsub = CmsService.subscribeToCmsChanges(load);
+    const handleCmsUpdate = (e: Event) => {
+      const detail = (e as CustomEvent)?.detail;
+      if (!detail?.key || detail.key === 'impact_metrics' || detail.key === 'deleted_impact_metrics') {
+        load();
+      }
+    };
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === 'pcds_cms_impact_metrics' || e.key === 'pcds_cms_deleted_impact_metrics') {
+        load();
+      }
+    };
+    window.addEventListener('pcds-cms-updated', handleCmsUpdate);
+    window.addEventListener('storage', handleStorage);
+    return () => {
+      unsub();
+      window.removeEventListener('pcds-cms-updated', handleCmsUpdate);
+      window.removeEventListener('storage', handleStorage);
+    };
+  }, []);
 
   return (
     <div>
@@ -456,7 +484,7 @@ export const ImpactAchievementsPage: React.FC = () => {
 
           {/* 13 Animated Impact Cards Grid with Large, Clearly Visible Dedicated Icons */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5">
-            {IMPACT_METRICS.map((m) => (
+            {impactMetrics.map((m) => (
               <div
                 key={m.id}
                 className="bg-white rounded-2xl p-4 sm:p-5 text-center shadow-lg hover:shadow-2xl hover:-translate-y-1 transition-all flex flex-col justify-between group"

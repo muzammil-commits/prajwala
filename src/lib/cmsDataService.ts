@@ -854,6 +854,7 @@ export const CmsService = {
         .on('postgres_changes', { event: '*', schema: 'public', table: 'gallery_items' }, onUpdate)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'hero_slides' }, onUpdate)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'activities' }, onUpdate)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'impact_metrics' }, onUpdate)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'website_settings' }, onUpdate)
         .subscribe();
 
@@ -867,45 +868,136 @@ export const CmsService = {
 
   // 8. IMPACT METRICS
   async getImpactMetrics(): Promise<ImpactMetric[]> {
-    try {
-      const { data, error } = await supabase
-        .from('impact_metrics')
-        .select('*')
-        .eq('is_active', true)
-        .order('display_order', { ascending: true });
+    const deleted = getLocal<string[]>('deleted_impact_metrics', []);
+    let rows = getLocal<ImpactMetric[]>('impact_metrics', IMPACT_METRICS);
+    if (!isLocalDirty('impact_metrics')) {
+      try {
+        const { data, error } = await supabase
+          .from('impact_metrics')
+          .select('*')
+          .eq('is_active', true)
+          .order('display_order', { ascending: true });
 
-      if (!error && data && data.length > 0) {
-        const mapped = data.map((d: any) => ({
-          id: d.id,
-          number: d.number,
-          suffix: d.suffix || '',
-          label: d.label,
-          detail: d.detail,
-          iconName: d.icon_name || 'Award',
-        }));
-        setLocal('impact_metrics', mapped);
-        return mapped;
+        if (!error && data && data.length > 0) {
+          rows = data.map((d: any) => ({
+            id: String(d.id),
+            number: Number(d.number) || 0,
+            suffix: d.suffix || '',
+            label: d.label,
+            detail: d.detail || '',
+            iconName: d.icon_name || 'Award',
+          }));
+        }
+      } catch {}
+    }
+
+    const merged: ImpactMetric[] = [];
+    for (const def of IMPACT_METRICS) {
+      if (deleted.includes(def.id)) continue;
+      const override = rows.find((r) => r.id === def.id);
+      merged.push(override ? { ...def, ...override } : def);
+    }
+    for (const r of rows) {
+      if (!deleted.includes(r.id) && !merged.some((m) => m.id === r.id)) {
+        merged.push(r);
       }
-    } catch {}
-    return getLocal<ImpactMetric[]>('impact_metrics', IMPACT_METRICS);
+    }
+    return merged;
   },
 
   async saveImpactMetric(metric: ImpactMetric): Promise<ImpactMetric> {
-    try {
-      await supabase.from('impact_metrics').upsert({
-        id: metric.id,
-        number: metric.number,
-        suffix: metric.suffix,
-        label: metric.label,
-        detail: metric.detail,
-        icon_name: metric.iconName,
-        display_order: parseInt(metric.id) || 1,
-      });
-    } catch {}
-    const existing = await this.getImpactMetrics();
-    const updated = existing.map((m) => (m.id === metric.id ? metric : m));
+    const dbPayload = {
+      id: metric.id,
+      number: Number(metric.number) || 0,
+      suffix: metric.suffix || '',
+      label: metric.label,
+      detail: metric.detail || '',
+      icon_name: metric.iconName || 'Award',
+      display_order: parseInt(metric.id, 10) || 99,
+      is_active: true,
+    };
+
+    const { error } = await Promise.race([
+      supabase.from('impact_metrics').upsert(dbPayload),
+      new Promise<{ error: Error }>((resolve) =>
+        setTimeout(
+          () => resolve({ error: new Error('Database request timed out. Please check your connection and retry.') }),
+          8000
+        )
+      ),
+    ]);
+
+    if (error) {
+      throw new Error(error.message || 'Failed to save impact metric to Supabase database.');
+    }
+
+    clearLocalDirty('impact_metrics');
+    const deleted = getLocal<string[]>('deleted_impact_metrics', []).filter((id) => id !== metric.id);
+    setLocal('deleted_impact_metrics', deleted);
+    const localRows = getLocal<ImpactMetric[]>('impact_metrics', IMPACT_METRICS);
+    const updated = localRows.some((m) => m.id === metric.id)
+      ? localRows.map((m) => (m.id === metric.id ? metric : m))
+      : [...localRows, metric];
     setLocal('impact_metrics', updated);
     return metric;
+  },
+
+  async deleteImpactMetric(id: string): Promise<boolean> {
+    const { error } = await Promise.race([
+      supabase.from('impact_metrics').delete().eq('id', id),
+      new Promise<{ error: Error }>((resolve) =>
+        setTimeout(
+          () => resolve({ error: new Error('Database delete timed out. Please retry.') }),
+          8000
+        )
+      ),
+    ]);
+
+    if (error) {
+      throw new Error(error.message || 'Failed to delete impact metric from Supabase database.');
+    }
+
+    clearLocalDirty('impact_metrics');
+    const deleted = Array.from(new Set([...getLocal<string[]>('deleted_impact_metrics', []), id]));
+    setLocal('deleted_impact_metrics', deleted);
+    const localRows = getLocal<ImpactMetric[]>('impact_metrics', IMPACT_METRICS);
+    setLocal('impact_metrics', localRows.filter((m) => m.id !== id));
+    return true;
+  },
+
+  async restoreDefaultImpactMetrics(): Promise<ImpactMetric[]> {
+    const dbPayloads = IMPACT_METRICS.map((m, idx) => ({
+      id: m.id,
+      number: m.number,
+      suffix: m.suffix || '',
+      label: m.label,
+      detail: m.detail || '',
+      icon_name: m.iconName || 'Award',
+      display_order: parseInt(m.id, 10) || idx + 1,
+      is_active: true,
+    }));
+
+    const { error } = await Promise.race([
+      supabase.from('impact_metrics').upsert(dbPayloads),
+      new Promise<{ error: Error }>((resolve) =>
+        setTimeout(
+          () => resolve({ error: new Error('Database restore timed out. Please retry.') }),
+          8000
+        )
+      ),
+    ]);
+
+    if (error) {
+      throw new Error(error.message || 'Failed to restore past impact metrics.');
+    }
+
+    clearLocalDirty('impact_metrics');
+    setLocal('deleted_impact_metrics', []);
+    const localRows = getLocal<ImpactMetric[]>('impact_metrics', IMPACT_METRICS);
+    const customRows = localRows.filter((r) => !IMPACT_METRICS.some((d) => d.id === r.id));
+    const restored = [...IMPACT_METRICS, ...customRows];
+    setLocal('impact_metrics', restored);
+    return restored;
   },
 
   // 9. CONTACT FORM SUBMISSIONS
