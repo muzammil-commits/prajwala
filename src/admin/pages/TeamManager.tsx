@@ -51,7 +51,6 @@ export const TeamManager: React.FC = () => {
   }, []);
 
   const loadAllTeams = async () => {
-    setLoading(true);
     try {
       const [gov, imp, adv] = await Promise.all([
         CmsService.getGoverningBody(),

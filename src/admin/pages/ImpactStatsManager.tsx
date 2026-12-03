@@ -27,7 +27,6 @@ export const ImpactStatsManager: React.FC = () => {
   }, []);
 
   const loadMetrics = async () => {
-    setLoading(true);
     try {
       const data = await CmsService.getImpactMetrics();
       setMetrics(data);

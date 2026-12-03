@@ -37,7 +37,6 @@ export const GalleryManager: React.FC = () => {
   }, []);
 
   const loadGallery = async () => {
-    setLoading(true);
     try {
       const data = await CmsService.getGalleryItems();
       setItems(data);

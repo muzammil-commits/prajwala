@@ -26,7 +26,6 @@ export const HeroSliderManager: React.FC = () => {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const fetchSlides = async () => {
-    setLoading(true);
     const data = await CmsService.getAllHeroSlides();
     setSlides(data);
     setLoading(false);

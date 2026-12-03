@@ -41,7 +41,6 @@ export const SponsorsManager: React.FC = () => {
   }, []);
 
   const loadSponsors = async () => {
-    setLoading(true);
     try {
       const data = await CmsService.getSponsors();
       setSponsors(data);
