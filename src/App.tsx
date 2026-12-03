@@ -39,6 +39,7 @@ import { ImpactStatsManager } from './admin/pages/ImpactStatsManager';
 import { MediaLibraryPage } from './admin/pages/MediaLibraryPage';
 import { SubmissionsManager } from './admin/pages/SubmissionsManager';
 import { SettingsManager } from './admin/pages/SettingsManager';
+import { SectionContentManager } from './admin/pages/SectionContentManager';
 
 const ScrollToTop: React.FC = () => {
   const { pathname } = useLocation();
@@ -108,6 +109,7 @@ export function App() {
             <Route path="/admin" element={<AdminLayout />}>
               <Route index element={<Navigate to="dashboard" replace />} />
               <Route path="dashboard" element={<DashboardOverview />} />
+              <Route path="sections" element={<SectionContentManager />} />
               <Route path="hero" element={<HeroSliderManager />} />
               <Route path="activities" element={<ActivitiesManager />} />
               <Route path="gallery" element={<GalleryManager />} />

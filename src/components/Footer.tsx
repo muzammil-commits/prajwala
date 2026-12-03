@@ -93,17 +93,17 @@ export const Footer: React.FC<{ onOpenDonate: () => void }> = ({ onOpenDonate })
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
       {/* Brand */}
       <div className="space-y-4">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3.5">
           <img
             src="/assets/logo/pcds-logo.png"
             alt="PCDS Official Logo"
-            className="w-20 h-20 rounded-full bg-white object-contain p-1 shadow-lg ring-2 ring-[#36A852]/40 shrink-0"
+            className="w-16 h-16 sm:w-18 sm:h-18 rounded-full bg-white object-contain p-1 shadow-lg ring-2 ring-[#36A852]/40 shrink-0"
           />
-          <div>
-            <div className="font-bold text-base leading-snug">
-              PRAJWALA COMMUNITY DEVELOPMENT SOCIETY
+          <div className="min-w-0">
+            <div className="font-bold text-sm leading-snug">
+              PRAJWALA COMMUNITY<br />DEVELOPMENT SOCIETY
             </div>
-            <div className="text-xs text-[#36A852] font-semibold tracking-wider uppercase">
+            <div className="text-[11px] text-[#36A852] font-semibold tracking-wider uppercase mt-0.5">
               GUNTUR • REGD. 240/2019
             </div>
           </div>
@@ -129,7 +129,6 @@ export const Footer: React.FC<{ onOpenDonate: () => void }> = ({ onOpenDonate })
         <ul className="space-y-2.5 text-sm text-white/85">
           <li><Link to="/" className="hover:text-white transition-colors">Home</Link></li>
           <li><Link to="/major-activities" className="hover:text-white transition-colors">Major Activities</Link></li>
-          <li><Link to="/ongoing-projects" className="hover:text-white transition-colors">Ongoing Projects (Old Age Home)</Link></li>
           <li><Link to="/future-plans" className="hover:text-white transition-colors">Future Plans</Link></li>
           <li><Link to="/gallery" className="hover:text-white transition-colors">Gallery</Link></li>
           <li><Link to="/donate" className="hover:text-white transition-colors">Donate Now</Link></li>
@@ -208,9 +207,8 @@ export const Footer: React.FC<{ onOpenDonate: () => void }> = ({ onOpenDonate })
     <div className="border-t border-white/10 bg-[#062356]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row items-center justify-between gap-2 text-xs text-white/75 text-center md:text-left">
         <span>
-          © {new Date().getFullYear()} Prajwala Community Development Society (PCDS), Guntur. All Rights Reserved.
+          © {new Date().getFullYear()} Prajwala Community Development Society (PCDS).
         </span>
-        <span>Regd. No: 240/2019 | NGO Darpan: AP/2021/0280454 | 12A &amp; 80G Certified</span>
         <span>
           Developed By{' '}
           <a

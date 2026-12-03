@@ -205,122 +205,74 @@ export const ActivityDetailPage: React.FC = () => {
       />
 
       <section className="py-14 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <ScrollReveal direction="left" className="lg:col-span-6">
-            {activity.slug === 'sparsha-counselling' ? (
-              <div className="rounded-3xl overflow-hidden shadow-2xl border-2 border-[#078B3B]/25 bg-gradient-to-br from-[#082F70]/5 via-white to-[#078B3B]/10 p-2.5 sm:p-4">
-                <div className="rounded-2xl overflow-hidden bg-white shadow-md border border-slate-100">
+        {activity.slug === 'sparsha-counselling' ? (
+          <>
+            {/* Top Middle: Grand Full-Width Sparsha Banner */}
+            <ScrollReveal>
+              <div className="max-w-5xl mx-auto rounded-3xl overflow-hidden shadow-2xl border-2 border-[#078B3B]/25 bg-gradient-to-br from-[#082F70]/5 via-white to-[#078B3B]/10 p-2.5 sm:p-4">
+                <button
+                  type="button"
+                  onClick={() => setLightboxIndex(0)}
+                  className="block w-full rounded-2xl overflow-hidden bg-white shadow-md border border-slate-100 cursor-pointer"
+                >
                   <img
-                    src={activity.image}
+                    src="/assets/activities/sparsha-banner.png"
                     alt={activity.title}
                     className="w-full h-auto object-contain"
                   />
-                </div>
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-2 text-xs font-bold text-[#082F70]">
+                </button>
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-2 text-xs sm:text-sm font-bold text-[#082F70]">
                   <span className="inline-flex items-center gap-1.5 text-[#078B3B]">
-                    <Sparkles className="w-3.5 h-3.5" />
-                    <span>Listen • Support • Empower</span>
+                    <Sparkles className="w-4 h-4" />
+                    <span>Listen • Support • Empower — మాట్లాడండి • మనసు తేలిక చేసుకోండి • ధైర్యంగా ముందుకు సాగండి</span>
                   </span>
                   <span className="text-[#0753A6]">Helpline: +91 95020 46096</span>
                 </div>
               </div>
-            ) : (
-              <div className="rounded-3xl overflow-hidden shadow-xl border border-slate-200 bg-white">
-                <img
-                  src={activity.image}
-                  alt={activity.title}
-                  className="w-full h-72 sm:h-96 object-cover"
-                />
-              </div>
-            )}
-          </ScrollReveal>
+            </ScrollReveal>
 
-          <ScrollReveal direction="right" className="lg:col-span-6 space-y-5 bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-slate-100">
-            <h2 className="text-2xl font-bold text-[#082F70]">Programme Overview</h2>
-            {activity.fullDescription.map((para, idx) => (
-              <p key={idx} className="text-base text-[#14294A] leading-relaxed">
-                {para}
-              </p>
-            ))}
-
-            {activity.metrics && activity.metrics.length > 0 && (
-              <div className="grid grid-cols-2 gap-3 pt-2">
-                {activity.metrics.map((m) => (
-                  <div key={m.label} className="bg-[#EDF8EF] rounded-2xl p-4 border border-[#078B3B]/20">
-                    <div className="text-2xl font-extrabold text-[#082F70]">{m.value}</div>
-                    <div className="text-xs font-semibold text-[#078B3B] mt-0.5">{m.label}</div>
-                  </div>
+            {/* Below Banner: LHS Programme Overview & RHS Telugu Poster */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+              <ScrollReveal direction="left" className="lg:col-span-6 space-y-5 bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-slate-100">
+                <h2 className="text-2xl font-bold text-[#082F70]">Programme Overview</h2>
+                {activity.fullDescription.map((para, idx) => (
+                  <p key={idx} className="text-base text-[#14294A] leading-relaxed">
+                    {para}
+                  </p>
                 ))}
-              </div>
-            )}
 
-            {activity.highlights && (
-              <div className="pt-2 space-y-2">
-                <h3 className="text-sm font-bold uppercase tracking-wider text-[#0753A6]">
-                  Key Highlights
-                </h3>
-                <ul className="space-y-2">
-                  {activity.highlights.map((h, i) => (
-                    <li key={i} className="flex items-start gap-2 text-sm text-[#14294A]">
-                      <CheckCircle2 className="w-4 h-4 text-[#078B3B] shrink-0 mt-0.5" />
-                      <span>{h}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
+                {activity.metrics && activity.metrics.length > 0 && (
+                  <div className="grid grid-cols-2 gap-3 pt-2">
+                    {activity.metrics.map((m) => (
+                      <div key={m.label} className="bg-[#EDF8EF] rounded-2xl p-4 border border-[#078B3B]/20">
+                        <div className="text-2xl font-extrabold text-[#082F70]">{m.value}</div>
+                        <div className="text-xs font-semibold text-[#078B3B] mt-0.5">{m.label}</div>
+                      </div>
+                    ))}
+                  </div>
+                )}
 
-            <div className="pt-4 flex flex-wrap gap-3">
-              <button
-                onClick={() => setDonateOpen(true)}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#D71920] hover:bg-[#b5141a] text-white text-sm font-semibold shadow-md cursor-pointer"
-              >
-                <Heart className="w-4 h-4 fill-white" />
-                <span>Support This Initiative</span>
-              </button>
-              <Link
-                to="/contact"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#082F70] hover:bg-[#0753A6] text-white text-sm font-semibold"
-              >
-                <span>Volunteer / Partner</span>
-              </Link>
-            </div>
-          </ScrollReveal>
-        </div>
+                {activity.highlights && (
+                  <div className="pt-2 space-y-2">
+                    <h3 className="text-sm font-bold uppercase tracking-wider text-[#0753A6]">
+                      Key Highlights
+                    </h3>
+                    <ul className="space-y-2">
+                      {activity.highlights.map((h, i) => (
+                        <li key={i} className="flex items-start gap-2 text-sm text-[#14294A]">
+                          <CheckCircle2 className="w-4 h-4 text-[#078B3B] shrink-0 mt-0.5" />
+                          <span>{h}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
 
-        {/* Dedicated Sparsha Counselling Centre Official Posters & Telugu Details */}
-        {activity.slug === 'sparsha-counselling' && (
-          <div className="bg-gradient-to-br from-[#FFF9FB] via-white to-[#EDF8EF] rounded-3xl p-6 sm:p-8 shadow-lg border border-[#078B3B]/25 space-y-6">
-            <div className="text-center max-w-3xl mx-auto space-y-2">
-              <span className="inline-block px-3.5 py-1 rounded-full bg-[#082F70] text-white text-xs font-bold uppercase tracking-wider">
-                SPARSHA COUNSELLING CENTRE • స్పర్శ కౌన్సెలింగ్ సెంటర్
-              </span>
-              <h3 className="text-xl sm:text-2xl font-extrabold text-[#082F70]">
-                మహిళలు &amp; బాలికల మానసిక సహాయ మరియు మార్గదర్శక కేంద్రం
-              </h3>
-              <p className="text-sm font-semibold text-[#078B3B]">
-                Listen • Support • Empower — మాట్లాడండి • మనసు తేలిక చేసుకోండి • ధైర్యంగా ముందుకు సాగండి
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              <div className="lg:col-span-6 space-y-4">
-                <button
-                  type="button"
-                  onClick={() => setLightboxIndex(0)}
-                  className="block w-full rounded-2xl overflow-hidden shadow-md border border-slate-200 bg-white cursor-pointer hover:shadow-xl transition-shadow"
-                >
-                  <img
-                    src="/assets/activities/sparsha-banner.png"
-                    alt="Sparsha Counselling Centre Official Banner"
-                    className="w-full h-auto object-contain"
-                  />
-                </button>
-                <div className="bg-white rounded-2xl p-5 border border-slate-200 space-y-3 text-sm text-[#14294A]">
-                  <h4 className="font-bold text-[#082F70] text-base">
+                <div className="bg-[#F3F8FC] rounded-2xl p-4 border border-slate-200/80 space-y-2 text-xs sm:text-sm text-[#14294A]">
+                  <h4 className="font-bold text-[#082F70] text-sm">
                     ఇక్కడ మీకు లభించేవి (What You Receive Here)
                   </h4>
-                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm">
+                  <ul className="space-y-1.5">
                     <li className="flex items-center gap-2">
                       <CheckCircle2 className="w-4 h-4 text-[#078B3B] shrink-0" />
                       <span>స్నేహపూర్వక వాతావరణం (Friendly Atmosphere)</span>
@@ -331,25 +283,37 @@ export const ActivityDetailPage: React.FC = () => {
                     </li>
                     <li className="flex items-center gap-2">
                       <CheckCircle2 className="w-4 h-4 text-[#078B3B] shrink-0" />
-                      <span>సానుకూల మార్గదర్శకం (Positive Guidance)</span>
+                      <span>సానుకూల మార్గదర్శకం &amp; వ్యక్తిగత శ్రద్ధ (Positive Guidance &amp; Personal Care)</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <CheckCircle2 className="w-4 h-4 text-[#078B3B] shrink-0" />
-                      <span>వ్యక్తిగతంగా శ్రద్ధ, సహాయం (Personal Care)</span>
-                    </li>
-                    <li className="flex items-center gap-2 sm:col-span-2">
-                      <CheckCircle2 className="w-4 h-4 text-[#078B3B] shrink-0" />
-                      <span>ఆత్మవిశ్వాసం వృద్ధికి మద్దతు (Confidence Building &amp; Clinical Psychologist Referral when needed)</span>
+                      <span>ఆత్మవిశ్వాసం వృద్ధికి మద్దతు (Confidence Building &amp; Clinical Psychologist Referral)</span>
                     </li>
                   </ul>
                 </div>
-              </div>
 
-              <div className="lg:col-span-6">
+                <div className="pt-2 flex flex-wrap gap-3">
+                  <button
+                    onClick={() => setDonateOpen(true)}
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#D71920] hover:bg-[#b5141a] text-white text-sm font-semibold shadow-md cursor-pointer"
+                  >
+                    <Heart className="w-4 h-4 fill-white" />
+                    <span>Support This Initiative</span>
+                  </button>
+                  <Link
+                    to="/contact"
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#082F70] hover:bg-[#0753A6] text-white text-sm font-semibold"
+                  >
+                    <span>Volunteer / Partner</span>
+                  </Link>
+                </div>
+              </ScrollReveal>
+
+              <ScrollReveal direction="right" className="lg:col-span-6">
                 <button
                   type="button"
                   onClick={() => setLightboxIndex(1)}
-                  className="block w-full rounded-2xl overflow-hidden shadow-md border border-slate-200 bg-white cursor-pointer hover:shadow-xl transition-shadow"
+                  className="block w-full rounded-3xl overflow-hidden shadow-xl border-2 border-[#078B3B]/20 bg-white cursor-pointer hover:shadow-2xl transition-shadow"
                 >
                   <img
                     src="/assets/activities/sparsha-telugu-poster.png"
@@ -357,13 +321,79 @@ export const ActivityDetailPage: React.FC = () => {
                     className="w-full h-auto object-contain"
                   />
                 </button>
-              </div>
+              </ScrollReveal>
             </div>
-          </div>
+          </>
+        ) : (
+          <>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+              <ScrollReveal direction="left" className="lg:col-span-6">
+                <div className="rounded-3xl overflow-hidden shadow-xl border border-slate-200 bg-white">
+                  <img
+                    src={activity.image}
+                    alt={activity.title}
+                    className="w-full h-72 sm:h-96 object-cover"
+                  />
+                </div>
+              </ScrollReveal>
+
+              <ScrollReveal direction="right" className="lg:col-span-6 space-y-5 bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-slate-100">
+                <h2 className="text-2xl font-bold text-[#082F70]">Programme Overview</h2>
+                {activity.fullDescription.map((para, idx) => (
+                  <p key={idx} className="text-base text-[#14294A] leading-relaxed">
+                    {para}
+                  </p>
+                ))}
+
+                {activity.metrics && activity.metrics.length > 0 && (
+                  <div className="grid grid-cols-2 gap-3 pt-2">
+                    {activity.metrics.map((m) => (
+                      <div key={m.label} className="bg-[#EDF8EF] rounded-2xl p-4 border border-[#078B3B]/20">
+                        <div className="text-2xl font-extrabold text-[#082F70]">{m.value}</div>
+                        <div className="text-xs font-semibold text-[#078B3B] mt-0.5">{m.label}</div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {activity.highlights && (
+                  <div className="pt-2 space-y-2">
+                    <h3 className="text-sm font-bold uppercase tracking-wider text-[#0753A6]">
+                      Key Highlights
+                    </h3>
+                    <ul className="space-y-2">
+                      {activity.highlights.map((h, i) => (
+                        <li key={i} className="flex items-start gap-2 text-sm text-[#14294A]">
+                          <CheckCircle2 className="w-4 h-4 text-[#078B3B] shrink-0 mt-0.5" />
+                          <span>{h}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                <div className="pt-4 flex flex-wrap gap-3">
+                  <button
+                    onClick={() => setDonateOpen(true)}
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#D71920] hover:bg-[#b5141a] text-white text-sm font-semibold shadow-md cursor-pointer"
+                  >
+                    <Heart className="w-4 h-4 fill-white" />
+                    <span>Support This Initiative</span>
+                  </button>
+                  <Link
+                    to="/contact"
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#082F70] hover:bg-[#0753A6] text-white text-sm font-semibold"
+                  >
+                    <span>Volunteer / Partner</span>
+                  </Link>
+                </div>
+              </ScrollReveal>
+            </div>
+          </>
         )}
 
-        {/* Authentic Programme Photographs Gallery */}
-        {galleryList.length > 1 && (
+        {/* Authentic Programme Photographs Gallery (hidden for Sparsha since both posters are showcased above) */}
+        {activity.slug !== 'sparsha-counselling' && galleryList.length > 1 && (
           <div className="bg-white/95 rounded-3xl p-6 sm:p-8 shadow-md border border-slate-200/90 space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">

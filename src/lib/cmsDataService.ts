@@ -170,6 +170,59 @@ export interface MediaItem {
   created_at: string;
 }
 
+export type ContentStatus = 'draft' | 'published' | 'unpublished' | 'archived';
+
+export interface SectionContentRecord {
+  id: string;
+  section_id: string;
+  section_name: string;
+  section_slug: string;
+  title: string;
+  subtitle?: string;
+  description?: string;
+  image_url?: string;
+  cloudinary_public_id?: string;
+  image_alt?: string;
+  gallery_urls?: string[];
+  button_text?: string;
+  button_url?: string;
+  seo_title?: string;
+  seo_description?: string;
+  content_data?: Record<string, any>;
+  published_snapshot?: Record<string, any> | null;
+  status: ContentStatus;
+  is_enabled: boolean;
+  display_order: number;
+  created_by?: string;
+  updated_by?: string;
+  published_at?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ContentAuditLog {
+  id: string;
+  content_id: string;
+  section_slug: string;
+  action: string;
+  actor_email: string;
+  details?: string;
+  created_at: string;
+}
+
+export const WEBSITE_SECTION_DEFINITIONS = [
+  { id: 'sec-hero', name: 'Home / Hero Section', slug: 'home-hero' },
+  { id: 'sec-about', name: 'About Section', slug: 'about-us' },
+  { id: 'sec-services', name: 'Services & Major Activities', slug: 'services' },
+  { id: 'sec-sparsha', name: 'Sparsha Counselling Centre', slug: 'sparsha-counselling' },
+  { id: 'sec-doctors', name: 'Doctors & Medical Advisors', slug: 'doctors-advisors' },
+  { id: 'sec-psychology', name: 'Psychology Experts', slug: 'psychology-experts' },
+  { id: 'sec-self-defence', name: 'Self-Defence Trainers', slug: 'self-defence-trainers' },
+  { id: 'sec-gallery', name: 'Gallery', slug: 'gallery' },
+  { id: 'sec-testimonials', name: 'Testimonials', slug: 'testimonials' },
+  { id: 'sec-contact', name: 'Contact Section', slug: 'contact' },
+];
+
 const STORAGE_PREFIX = 'pcds_cms_';
 
 function getLocal<T>(key: string, fallback: T): T {
@@ -914,5 +967,212 @@ export const CmsService = {
         count: inserted,
       };
     }
+  },
+
+  // 13. DYNAMIC SECTION CONTENTS (DRAFT / PUBLISHED / UNPUBLISHED / ARCHIVED WORKFLOW)
+  async getSectionContents(): Promise<SectionContentRecord[]> {
+    if (!isLocalDirty('section_contents')) {
+      try {
+        const { data, error } = await supabase
+          .from('section_contents')
+          .select('*')
+          .order('display_order', { ascending: true });
+
+        if (!error && data) {
+          setLocal('section_contents', data);
+          return data as SectionContentRecord[];
+        }
+      } catch {}
+    }
+    return getLocal<SectionContentRecord[]>('section_contents', []);
+  },
+
+  async getPublishedSectionContents(sectionSlug: string): Promise<SectionContentRecord[]> {
+    const all = await this.getSectionContents();
+    return all
+      .filter(
+        (item) =>
+          item.section_slug === sectionSlug &&
+          item.status === 'published' &&
+          item.is_enabled === true
+      )
+      .sort((a, b) => (a.display_order || 0) - (b.display_order || 0))
+      .map((item) =>
+        item.published_snapshot
+          ? ({ ...item, ...item.published_snapshot, status: 'published', is_enabled: true } as SectionContentRecord)
+          : item
+      );
+  },
+
+  async logContentAudit(entry: Omit<ContentAuditLog, 'id' | 'created_at'>): Promise<void> {
+    const log: ContentAuditLog = {
+      id: `audit-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      ...entry,
+      created_at: new Date().toISOString(),
+    };
+    const existing = getLocal<ContentAuditLog[]>('content_audit_logs', []);
+    setLocal('content_audit_logs', [log, ...existing].slice(0, 100));
+    try {
+      await supabase.from('content_audit_logs').insert(log);
+    } catch {}
+  },
+
+  async getContentAuditLogs(): Promise<ContentAuditLog[]> {
+    try {
+      const { data, error } = await supabase
+        .from('content_audit_logs')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(50);
+      if (!error && data && data.length > 0) {
+        return data as ContentAuditLog[];
+      }
+    } catch {}
+    return getLocal<ContentAuditLog[]>('content_audit_logs', []);
+  },
+
+  async saveSectionDraft(
+    record: Partial<SectionContentRecord> & { section_slug: string; section_name: string; title: string },
+    actorEmail: string
+  ): Promise<SectionContentRecord> {
+    const existingList = await this.getSectionContents();
+    const existing = record.id ? existingList.find((r) => r.id === record.id) : undefined;
+    const now = new Date().toISOString();
+    const id = record.id || `sec-cnt-${Date.now()}`;
+
+    const nextStatus: ContentStatus = existing?.status === 'published' ? 'published' : 'draft';
+    const payload: SectionContentRecord = {
+      id,
+      section_id: record.section_id || record.section_slug,
+      section_name: record.section_name,
+      section_slug: record.section_slug,
+      title: record.title,
+      subtitle: record.subtitle || '',
+      description: record.description || '',
+      image_url: record.image_url || '',
+      cloudinary_public_id: record.cloudinary_public_id || '',
+      image_alt: record.image_alt || record.title,
+      gallery_urls: record.gallery_urls || [],
+      button_text: record.button_text || '',
+      button_url: record.button_url || '',
+      seo_title: record.seo_title || '',
+      seo_description: record.seo_description || '',
+      content_data: record.content_data || {},
+      published_snapshot: existing?.published_snapshot || null,
+      status: nextStatus,
+      is_enabled: record.is_enabled ?? true,
+      display_order: record.display_order ?? existingList.length + 1,
+      created_by: existing?.created_by || actorEmail,
+      updated_by: actorEmail,
+      published_at: existing?.published_at || null,
+      created_at: existing?.created_at || now,
+      updated_at: now,
+    };
+
+    try {
+      const { error } = await supabase.from('section_contents').upsert(payload);
+      if (error) markLocalDirty('section_contents');
+      else clearLocalDirty('section_contents');
+    } catch {
+      markLocalDirty('section_contents');
+    }
+
+    const updated = existing
+      ? existingList.map((r) => (r.id === id ? payload : r))
+      : [payload, ...existingList];
+    setLocal('section_contents', updated);
+    await this.logContentAudit({
+      content_id: id,
+      section_slug: payload.section_slug,
+      action: existing ? 'update_draft' : 'create_draft',
+      actor_email: actorEmail,
+      details: `Saved draft "${payload.title}"`,
+    });
+    return payload;
+  },
+
+  async updateSectionStatus(
+    id: string,
+    status: ContentStatus,
+    actorEmail: string
+  ): Promise<SectionContentRecord | null> {
+    const list = await this.getSectionContents();
+    const target = list.find((r) => r.id === id);
+    if (!target) return null;
+
+    const now = new Date().toISOString();
+    const snapshot =
+      status === 'published'
+        ? {
+            title: target.title,
+            subtitle: target.subtitle,
+            description: target.description,
+            image_url: target.image_url,
+            cloudinary_public_id: target.cloudinary_public_id,
+            image_alt: target.image_alt,
+            gallery_urls: target.gallery_urls,
+            button_text: target.button_text,
+            button_url: target.button_url,
+            seo_title: target.seo_title,
+            seo_description: target.seo_description,
+            content_data: target.content_data,
+          }
+        : target.published_snapshot;
+
+    const updatedRecord: SectionContentRecord = {
+      ...target,
+      status,
+      published_snapshot: snapshot,
+      published_at: status === 'published' ? now : target.published_at,
+      updated_by: actorEmail,
+      updated_at: now,
+    };
+
+    try {
+      const { error } = await supabase.from('section_contents').upsert(updatedRecord);
+      if (error) markLocalDirty('section_contents');
+      else clearLocalDirty('section_contents');
+    } catch {
+      markLocalDirty('section_contents');
+    }
+
+    setLocal(
+      'section_contents',
+      list.map((r) => (r.id === id ? updatedRecord : r))
+    );
+    await this.logContentAudit({
+      content_id: id,
+      section_slug: target.section_slug,
+      action: status,
+      actor_email: actorEmail,
+      details: `Changed status of "${target.title}" to ${status}`,
+    });
+    return updatedRecord;
+  },
+
+  async deleteSectionContent(id: string, actorEmail: string): Promise<boolean> {
+    const list = await this.getSectionContents();
+    const target = list.find((r) => r.id === id);
+    try {
+      const { error } = await supabase.from('section_contents').delete().eq('id', id);
+      if (error) markLocalDirty('section_contents');
+      else clearLocalDirty('section_contents');
+    } catch {
+      markLocalDirty('section_contents');
+    }
+    setLocal(
+      'section_contents',
+      list.filter((r) => r.id !== id)
+    );
+    if (target) {
+      await this.logContentAudit({
+        content_id: id,
+        section_slug: target.section_slug,
+        action: 'delete',
+        actor_email: actorEmail,
+        details: `Deleted "${target.title}"`,
+      });
+    }
+    return true;
   },
 };

@@ -149,6 +149,49 @@ CREATE TABLE IF NOT EXISTS public.website_sections (
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+-- 10B. SECTION CONTENTS (DRAFT / PUBLISHED / UNPUBLISHED / ARCHIVED WORKFLOW)
+CREATE TABLE IF NOT EXISTS public.section_contents (
+    id TEXT PRIMARY KEY,
+    section_id TEXT NOT NULL,
+    section_name TEXT NOT NULL,
+    section_slug TEXT NOT NULL,
+    title TEXT NOT NULL,
+    subtitle TEXT,
+    description TEXT,
+    image_url TEXT,
+    cloudinary_public_id TEXT,
+    image_alt TEXT,
+    gallery_urls JSONB DEFAULT '[]'::JSONB,
+    button_text TEXT,
+    button_url TEXT,
+    seo_title TEXT,
+    seo_description TEXT,
+    content_data JSONB DEFAULT '{}'::JSONB,
+    published_snapshot JSONB,
+    status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'published', 'unpublished', 'archived')),
+    is_enabled BOOLEAN DEFAULT true,
+    display_order INTEGER DEFAULT 0,
+    created_by TEXT,
+    updated_by TEXT,
+    published_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_section_contents_slug_status
+  ON public.section_contents (section_slug, status, is_enabled, display_order);
+
+-- 10C. CONTENT AUDIT LOGS
+CREATE TABLE IF NOT EXISTS public.content_audit_logs (
+    id TEXT PRIMARY KEY,
+    content_id TEXT NOT NULL,
+    section_slug TEXT NOT NULL,
+    action TEXT NOT NULL,
+    actor_email TEXT NOT NULL,
+    details TEXT,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
 -- 11. CONTACT SUBMISSIONS
 CREATE TABLE IF NOT EXISTS public.contact_submissions (
     id TEXT PRIMARY KEY,
@@ -197,6 +240,8 @@ ALTER TABLE public.sponsors_partners ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.impact_metrics ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.website_pages ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.website_sections ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.section_contents ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.content_audit_logs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.contact_submissions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.media_library ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.website_settings ENABLE ROW LEVEL SECURITY;
@@ -212,6 +257,9 @@ CREATE POLICY "Public Read Sponsors" ON public.sponsors_partners FOR SELECT USIN
 CREATE POLICY "Public Read Impact Metrics" ON public.impact_metrics FOR SELECT USING (true);
 CREATE POLICY "Public Read Pages" ON public.website_pages FOR SELECT USING (true);
 CREATE POLICY "Public Read Sections" ON public.website_sections FOR SELECT USING (true);
+CREATE POLICY "Public Read Published Section Contents" ON public.section_contents FOR SELECT USING (status = 'published' AND is_enabled = true);
+CREATE POLICY "Admin Full Section Contents" ON public.section_contents FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Admin Full Audit Logs" ON public.content_audit_logs FOR ALL USING (true) WITH CHECK (true);
 CREATE POLICY "Public Read Settings" ON public.website_settings FOR SELECT USING (true);
 CREATE POLICY "Public Read Media" ON public.media_library FOR SELECT USING (true);
 
