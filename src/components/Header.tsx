@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
@@ -16,6 +16,7 @@ import {
   Languages,
 } from 'lucide-react';
 import { ORG_INFO, ACTIVITIES } from '../data/pcdsData';
+import { CmsService } from '../lib/cmsDataService';
 
 const ORGANIZATION_LINKS = [
   { label: 'About Us', to: '/organization/about-us' },
@@ -37,6 +38,7 @@ export const Header: React.FC<{ onOpenDonate: () => void }> = ({ onOpenDonate })
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileOrgOpen, setMobileOrgOpen] = useState(false);
   const [mobileActivitiesOpen, setMobileActivitiesOpen] = useState(false);
+  const [settings, setSettings] = useState(ORG_INFO);
   const [language, setLanguage] = useState<'en' | 'te' | 'hi'>(() => {
     try {
       const match = document.cookie.match(/googtrans=\/en\/(te|hi)/);
@@ -46,6 +48,30 @@ export const Header: React.FC<{ onOpenDonate: () => void }> = ({ onOpenDonate })
     }
   });
   const location = useLocation();
+
+  useEffect(() => {
+    const load = () => {
+      CmsService.getSettings()
+        .then((data) => {
+          if (data) setSettings({ ...ORG_INFO, ...data });
+        })
+        .catch(() => {});
+    };
+    load();
+    const unsubRealtime = CmsService.subscribeToCmsChanges(load);
+    const onUpdated = (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      if (detail) setSettings({ ...ORG_INFO, ...detail });
+      else load();
+    };
+    window.addEventListener('pcds-settings-updated', onUpdated);
+    window.addEventListener('storage', load);
+    return () => {
+      unsubRealtime();
+      window.removeEventListener('pcds-settings-updated', onUpdated);
+      window.removeEventListener('storage', load);
+    };
+  }, []);
 
   const handleLanguageChange = (lang: 'en' | 'te' | 'hi') => {
     setLanguage(lang);
@@ -75,26 +101,26 @@ export const Header: React.FC<{ onOpenDonate: () => void }> = ({ onOpenDonate })
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-between gap-3">
           <div className="flex items-center gap-4 overflow-x-auto no-scrollbar">
             <a
-              href={`mailto:${ORG_INFO.email}`}
+              href={`mailto:${settings.email}`}
               className="inline-flex items-center gap-1.5 hover:text-[#36A852] transition-colors whitespace-nowrap"
             >
               <Mail className="w-3.5 h-3.5 text-[#36A852]" />
-              <span>{ORG_INFO.email}</span>
+              <span>{settings.email}</span>
             </a>
             <span className="text-white/30">|</span>
             <a
-              href="tel:08632947780"
+              href={`tel:${settings.landline.replace(/\s+/g, '')}`}
               className="inline-flex items-center gap-1.5 hover:text-[#36A852] transition-colors whitespace-nowrap"
             >
               <Phone className="w-3.5 h-3.5 text-[#36A852]" />
-              <span>0863 2947780</span>
+              <span>{settings.landline}</span>
             </a>
             <span className="text-white/30 hidden md:inline">|</span>
             <a
-              href="tel:+919502046096"
+              href={`tel:${settings.phone.replace(/\s+/g, '')}`}
               className="hidden md:inline-flex items-center gap-1.5 hover:text-[#36A852] transition-colors whitespace-nowrap"
             >
-              <span>+91 95020 46096</span>
+              <span>{settings.phone}</span>
             </a>
           </div>
 

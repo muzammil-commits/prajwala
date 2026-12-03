@@ -74,10 +74,12 @@ export const Footer: React.FC<{ onOpenDonate: () => void }> = ({ onOpenDonate })
         load();
       }
     };
+    const unsubRealtime = CmsService.subscribeToCmsChanges(load);
     window.addEventListener('pcds-settings-updated', handleUpdated);
     window.addEventListener('storage', load);
     return () => {
       active = false;
+      unsubRealtime();
       window.removeEventListener('pcds-settings-updated', handleUpdated);
       window.removeEventListener('storage', load);
     };
@@ -109,7 +111,7 @@ export const Footer: React.FC<{ onOpenDonate: () => void }> = ({ onOpenDonate })
           </div>
         </div>
         <p className="text-sm text-white/80 leading-relaxed">
-          {ORG_INFO.tagline}. Established on {ORG_INFO.establishedDate} to empower vulnerable and marginalized communities across Guntur, Andhra Pradesh.
+          {settings.tagline}. Established on {settings.establishedDate} to empower vulnerable and marginalized communities across Guntur, Andhra Pradesh.
         </p>
         <button
           onClick={onOpenDonate}
@@ -162,24 +164,24 @@ export const Footer: React.FC<{ onOpenDonate: () => void }> = ({ onOpenDonate })
         <ul className="space-y-3 text-sm text-white/85">
           <li className="flex items-start gap-2.5">
             <MapPin className="w-4 h-4 text-[#36A852] shrink-0 mt-1" />
-            <span>{ORG_INFO.address}</span>
+            <span>{settings.address}</span>
           </li>
           <li className="flex items-start gap-2.5">
             <Phone className="w-4 h-4 text-[#36A852] shrink-0 mt-0.5" />
             <div className="space-y-0.5">
               <div>
                 <span className="text-white/60 text-xs mr-1">Office:</span>
-                <a href="tel:08632947780" className="hover:text-white font-semibold">0863 2947780</a>
+                <a href={`tel:${settings.landline.replace(/\s+/g, '')}`} className="hover:text-white font-semibold">{settings.landline}</a>
               </div>
               <div>
                 <span className="text-white/60 text-xs mr-1">Helpline:</span>
-                <a href="tel:+919502046096" className="hover:text-white font-semibold">{ORG_INFO.phone}</a>
+                <a href={`tel:${settings.phone.replace(/\s+/g, '')}`} className="hover:text-white font-semibold">{settings.phone}</a>
               </div>
             </div>
           </li>
           <li className="flex items-center gap-2.5">
             <Mail className="w-4 h-4 text-[#36A852] shrink-0" />
-            <a href={`mailto:${ORG_INFO.email}`} className="hover:text-white">{ORG_INFO.email}</a>
+            <a href={`mailto:${settings.email}`} className="hover:text-white">{settings.email}</a>
           </li>
         </ul>
 

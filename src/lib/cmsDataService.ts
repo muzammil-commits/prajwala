@@ -979,18 +979,20 @@ export const CmsService = {
 
   // 11. WEBSITE SETTINGS
   async getSettings(): Promise<typeof ORG_INFO> {
-    try {
-      const { data, error } = await supabase
-        .from('website_settings')
-        .select('*')
-        .eq('key', 'org_info')
-        .single();
+    if (!isLocalDirty('settings')) {
+      try {
+        const { data, error } = await supabase
+          .from('website_settings')
+          .select('*')
+          .eq('key', 'org_info')
+          .single();
 
-      if (!error && data && data.value) {
-        setLocal('settings', data.value);
-        return data.value;
-      }
-    } catch {}
+        if (!error && data && data.value) {
+          setLocal('settings', data.value);
+          return data.value;
+        }
+      } catch {}
+    }
     return getLocal('settings', ORG_INFO);
   },
 
@@ -1000,12 +1002,16 @@ export const CmsService = {
       window.dispatchEvent(new CustomEvent('pcds-settings-updated', { detail: settings }));
     }
     try {
-      await supabase.from('website_settings').upsert({
+      const { error } = await supabase.from('website_settings').upsert({
         key: 'org_info',
         value: settings,
         updated_at: new Date().toISOString(),
       });
-    } catch {}
+      if (error) markLocalDirty('settings');
+      else clearLocalDirty('settings');
+    } catch {
+      markLocalDirty('settings');
+    }
   },
 
   // 12. ONE-CLICK DATABASE SEEDER (Seeds Supabase from pcdsData)

@@ -556,6 +556,7 @@ export const DonatePage: React.FC = () => {
 };
 
 export const ContactPage: React.FC = () => {
+  const [settings, setSettings] = useState(ORG_INFO);
   const [form, setForm] = useState({
     name: '',
     email: '',
@@ -570,6 +571,30 @@ export const ContactPage: React.FC = () => {
     whatsappUrl: string;
     mailtoUrl: string;
   } | null>(null);
+
+  useEffect(() => {
+    const load = () => {
+      CmsService.getSettings()
+        .then((data) => {
+          if (data) setSettings({ ...ORG_INFO, ...data });
+        })
+        .catch(() => {});
+    };
+    load();
+    const unsubRealtime = CmsService.subscribeToCmsChanges(load);
+    const onUpdated = (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      if (detail) setSettings({ ...ORG_INFO, ...detail });
+      else load();
+    };
+    window.addEventListener('pcds-settings-updated', onUpdated);
+    window.addEventListener('storage', load);
+    return () => {
+      unsubRealtime();
+      window.removeEventListener('pcds-settings-updated', onUpdated);
+      window.removeEventListener('storage', load);
+    };
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -676,7 +701,7 @@ export const ContactPage: React.FC = () => {
                   </span>
                   <div>
                     <div className="font-bold text-[#082F70]">Address</div>
-                    <div className="text-xs sm:text-sm leading-relaxed">{ORG_INFO.address}</div>
+                    <div className="text-xs sm:text-sm leading-relaxed">{settings.address}</div>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
@@ -688,14 +713,14 @@ export const ContactPage: React.FC = () => {
                     <div className="space-y-1 mt-0.5">
                       <div>
                         <span className="text-xs text-slate-500 font-semibold mr-1.5">Office / Landline:</span>
-                        <a href="tel:08632947780" className="hover:text-[#078B3B] font-bold text-[#082F70]">
-                          0863 2947780
+                        <a href={`tel:${settings.landline.replace(/\s+/g, '')}`} className="hover:text-[#078B3B] font-bold text-[#082F70]">
+                          {settings.landline}
                         </a>
                       </div>
                       <div>
                         <span className="text-xs text-slate-500 font-semibold mr-1.5">Mobile / Helpline:</span>
-                        <a href="tel:+919502046096" className="hover:text-[#078B3B] font-bold text-[#082F70]">
-                          +91 95020 46096
+                        <a href={`tel:${settings.phone.replace(/\s+/g, '')}`} className="hover:text-[#078B3B] font-bold text-[#082F70]">
+                          {settings.phone}
                         </a>
                       </div>
                     </div>
@@ -707,8 +732,8 @@ export const ContactPage: React.FC = () => {
                   </span>
                   <div>
                     <div className="font-bold text-[#082F70]">Email</div>
-                    <a href={`mailto:${ORG_INFO.email}`} className="hover:text-[#078B3B] font-bold break-all">
-                      {ORG_INFO.email}
+                    <a href={`mailto:${settings.email}`} className="hover:text-[#078B3B] font-bold break-all">
+                      {settings.email}
                     </a>
                   </div>
                 </div>
