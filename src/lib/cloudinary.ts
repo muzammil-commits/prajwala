@@ -26,8 +26,8 @@ let supabaseBucketUnavailable = false;
  */
 async function compressImageToDataUrl(
   file: File | Blob,
-  maxWidth = 900,
-  quality = 0.78
+  maxWidth = 640,
+  quality = 0.72
 ): Promise<{ dataUrl: string; blob: Blob; width: number; height: number }> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();

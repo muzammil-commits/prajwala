@@ -82,6 +82,7 @@ export const SponsorsManager: React.FC = () => {
 
   const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
     if (!file.type.startsWith('image/')) {
       setErrorMsg('Please select a valid image file (PNG, JPG, JPEG, WEBP).');
@@ -113,6 +114,7 @@ export const SponsorsManager: React.FC = () => {
 
     setSaving(true);
     setErrorMsg(null);
+    setSaveSuccess(null);
     const payload: SponsorRecord = {
       id: editingItem?.id || `sponsor-${Date.now()}`,
       name: formName.trim(),
@@ -127,15 +129,19 @@ export const SponsorsManager: React.FC = () => {
     };
 
     try {
-      await CmsService.saveSponsor(payload);
-      setSaveSuccess('Partner saved and synced to live website!');
-      await loadSponsors();
+      const saved = await CmsService.saveSponsor(payload);
+      setSponsors((prev) =>
+        prev.some((s) => s.id === saved.id)
+          ? prev.map((s) => (s.id === saved.id ? saved : s))
+          : [...prev, saved]
+      );
+      setSaveSuccess('Saved Successfully! Synced to database and live website.');
       setTimeout(() => {
         setEditingItem(null);
         setSaveSuccess(null);
-      }, 200);
+      }, 350);
     } catch (err: any) {
-      setErrorMsg(err.message || 'Failed to save sponsor.');
+      setErrorMsg(err.message || 'Failed to save partner to database. Please retry.');
     } finally {
       setSaving(false);
     }
@@ -144,10 +150,11 @@ export const SponsorsManager: React.FC = () => {
   const handleConfirmDelete = async () => {
     if (!deleteTarget || deleting) return;
     setDeleting(true);
+    setErrorMsg(null);
     try {
       await CmsService.deleteSponsor(deleteTarget.id);
+      setSponsors((prev) => prev.filter((s) => s.id !== deleteTarget.id));
       setDeleteTarget(null);
-      await loadSponsors();
     } catch (err: any) {
       setErrorMsg(err.message || 'Failed to delete partner.');
     } finally {
@@ -352,13 +359,26 @@ export const SponsorsManager: React.FC = () => {
                   Partner Logo / Image URL (or Upload)
                 </label>
                 <div className="flex gap-2">
-                  <input
-                    type="text"
-                    value={formLogo}
-                    onChange={(e) => setFormLogo(e.target.value)}
-                    placeholder="Upload an image or paste image URL..."
-                    className="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs"
-                  />
+                  {formLogo.startsWith('data:image/') ? (
+                    <div className="flex-1 px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 text-xs font-semibold flex items-center justify-between gap-2">
+                      <span>✓ Uploaded Image Ready</span>
+                      <button
+                        type="button"
+                        onClick={() => setFormLogo('')}
+                        className="text-red-600 hover:underline font-bold cursor-pointer"
+                      >
+                        Clear
+                      </button>
+                    </div>
+                  ) : (
+                    <input
+                      type="text"
+                      value={formLogo}
+                      onChange={(e) => setFormLogo(e.target.value)}
+                      placeholder="Upload an image or paste image URL..."
+                      className="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs"
+                    />
+                  )}
                   <label className="px-3 py-2 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-bold cursor-pointer shrink-0">
                     <Upload className="w-3.5 h-3.5 inline mr-1" />
                     <span>{uploading ? 'Uploading...' : 'Upload'}</span>

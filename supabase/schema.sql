@@ -333,3 +333,17 @@ END $$;
 GRANT USAGE ON SCHEMA public TO anon, authenticated;
 GRANT ALL ON ALL TABLES IN SCHEMA public TO anon, authenticated;
 GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated;
+
+-- Create public Storage bucket 'pcds-media' for persistent image uploads
+INSERT INTO storage.buckets (id, name, public)
+VALUES ('pcds-media', 'pcds-media', true)
+ON CONFLICT (id) DO UPDATE SET public = true;
+
+DROP POLICY IF EXISTS "Public Read pcds-media" ON storage.objects;
+CREATE POLICY "Public Read pcds-media" ON storage.objects FOR SELECT USING (bucket_id = 'pcds-media');
+DROP POLICY IF EXISTS "Public Upload pcds-media" ON storage.objects;
+CREATE POLICY "Public Upload pcds-media" ON storage.objects FOR INSERT WITH CHECK (bucket_id = 'pcds-media');
+DROP POLICY IF EXISTS "Public Update pcds-media" ON storage.objects;
+CREATE POLICY "Public Update pcds-media" ON storage.objects FOR UPDATE USING (bucket_id = 'pcds-media');
+DROP POLICY IF EXISTS "Public Delete pcds-media" ON storage.objects;
+CREATE POLICY "Public Delete pcds-media" ON storage.objects FOR DELETE USING (bucket_id = 'pcds-media');

@@ -769,23 +769,67 @@ export const CmsService = {
   },
 
   async saveSponsor(sponsor: SponsorRecord): Promise<SponsorRecord> {
-    const existing = await this.getSponsors();
-    const deleted = getLocal<string[]>('deleted_sponsors', []).filter((id) => id !== sponsor.id);
+    const now = new Date().toISOString();
+    const dbPayload = {
+      id: sponsor.id,
+      name: sponsor.name,
+      category: sponsor.category,
+      branch: sponsor.branch,
+      tagline: sponsor.tagline,
+      description: sponsor.description,
+      logo: sponsor.logo,
+      highlights: sponsor.highlights || [],
+      display_order: sponsor.display_order || 1,
+      is_active: sponsor.is_active ?? true,
+      updated_at: now,
+    };
+
+    const { data, error } = await Promise.race([
+      supabase.from('sponsors_partners').upsert(dbPayload).select().single(),
+      new Promise<{ data: null; error: Error }>((resolve) =>
+        setTimeout(
+          () => resolve({ data: null, error: new Error('Database request timed out. Please check your connection and retry.') }),
+          8000
+        )
+      ),
+    ]);
+
+    if (error) {
+      throw new Error(error.message || 'Failed to save partner to Supabase database.');
+    }
+
+    const saved = (data || dbPayload) as SponsorRecord;
+    clearLocalDirty('sponsors');
+    const deleted = getLocal<string[]>('deleted_sponsors', []).filter((id) => id !== saved.id);
     setLocal('deleted_sponsors', deleted);
-    const updated = existing.some((s) => s.id === sponsor.id)
-      ? existing.map((s) => (s.id === sponsor.id ? sponsor : s))
-      : [...existing, sponsor];
+    const localRows = getLocal<SponsorRecord[]>('sponsors', INITIAL_SPONSORS);
+    const updated = localRows.some((s) => s.id === saved.id)
+      ? localRows.map((s) => (s.id === saved.id ? saved : s))
+      : [...localRows, saved];
     setLocal('sponsors', updated);
-    await runSupabaseWrite('sponsors', supabase.from('sponsors_partners').upsert(sponsor));
-    return sponsor;
+    return saved;
   },
 
   async deleteSponsor(id: string): Promise<boolean> {
-    const existing = await this.getSponsors();
+    const { error } = await Promise.race([
+      supabase.from('sponsors_partners').delete().eq('id', id),
+      new Promise<{ error: Error }>((resolve) =>
+        setTimeout(
+          () => resolve({ error: new Error('Database delete timed out. Please retry.') }),
+          8000
+        )
+      ),
+    ]);
+
+    if (error) {
+      throw new Error(error.message || 'Failed to delete partner from Supabase database.');
+    }
+
+    clearLocalDirty('sponsors');
     const deleted = Array.from(new Set([...getLocal<string[]>('deleted_sponsors', []), id]));
     setLocal('deleted_sponsors', deleted);
-    setLocal('sponsors', existing.filter((s) => s.id !== id));
-    await runSupabaseWrite('sponsors', supabase.from('sponsors_partners').delete().eq('id', id));
+    const localRows = getLocal<SponsorRecord[]>('sponsors', INITIAL_SPONSORS);
+    setLocal('sponsors', localRows.filter((s) => s.id !== id));
     return true;
   },
 
