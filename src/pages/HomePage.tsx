@@ -197,36 +197,43 @@ export const HomePage: React.FC = () => {
   // Sync dynamic CMS content from Supabase / localStorage
   useEffect(() => {
     let active = true;
-    Promise.all([
-      CmsService.getHeroSlides(),
-      CmsService.getActivities(),
-      CmsService.getImpactMetrics(),
-      CmsService.getGalleryItems(),
-    ])
-      .then(([slides, acts, metrics, gallery]) => {
-        if (!active) return;
-        if (slides.length > 0) {
-          setHeroSlides(
-            slides.map((s) => ({
-              desktopBg: s.desktop_bg,
-              mobileBg: s.mobile_bg || s.desktop_bg,
-              alt: s.alt || s.title,
-              eyebrow: s.eyebrow,
-              title: s.title,
-              badge: s.badge,
-              tagline: s.tagline,
-              motto: s.motto,
-              description: s.description,
-            }))
-          );
-        }
-        if (acts.length > 0) setActivities(acts);
-        if (metrics.length > 0) setImpactMetrics(metrics);
-        if (gallery.length > 0) setGalleryItems(gallery);
-      })
-      .catch(() => {});
+    const loadAll = () => {
+      Promise.all([
+        CmsService.getHeroSlides(),
+        CmsService.getActivities(),
+        CmsService.getImpactMetrics(),
+        CmsService.getGalleryItems(),
+      ])
+        .then(([slides, acts, metrics, gallery]) => {
+          if (!active) return;
+          if (slides.length > 0) {
+            setHeroSlides(
+              slides.map((s) => ({
+                desktopBg: s.desktop_bg,
+                mobileBg: s.mobile_bg || s.desktop_bg,
+                alt: s.alt || s.title,
+                eyebrow: s.eyebrow,
+                title: s.title,
+                badge: s.badge,
+                tagline: s.tagline,
+                motto: s.motto,
+                description: s.description,
+              }))
+            );
+          }
+          if (acts.length > 0) setActivities(acts);
+          if (metrics.length > 0) setImpactMetrics(metrics);
+          if (gallery.length > 0) setGalleryItems(gallery);
+        })
+        .catch(() => {});
+    };
+    loadAll();
+    window.addEventListener('pcds-cms-updated', loadAll);
+    window.addEventListener('storage', loadAll);
     return () => {
       active = false;
+      window.removeEventListener('pcds-cms-updated', loadAll);
+      window.removeEventListener('storage', loadAll);
     };
   }, []);
 
@@ -840,7 +847,7 @@ export const HomePage: React.FC = () => {
               to="/major-activities"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#078B3B] hover:bg-[#082F70] text-white text-sm font-semibold self-start md:self-auto shadow-md transition-all"
             >
-              <span>View All 12 Activities</span>
+              <span>View All 13 Activities</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>

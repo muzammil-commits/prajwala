@@ -358,11 +358,20 @@ export const GalleryPage: React.FC = () => {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   useEffect(() => {
-    CmsService.getGalleryItems()
-      .then((items) => {
-        if (items.length > 0) setGalleryItems(items);
-      })
-      .catch(() => {});
+    const load = () => {
+      CmsService.getGalleryItems()
+        .then((items) => {
+          if (items.length > 0) setGalleryItems(items);
+        })
+        .catch(() => {});
+    };
+    load();
+    window.addEventListener('pcds-cms-updated', load);
+    window.addEventListener('storage', load);
+    return () => {
+      window.removeEventListener('pcds-cms-updated', load);
+      window.removeEventListener('storage', load);
+    };
   }, []);
 
   const categories = useMemo(() => {

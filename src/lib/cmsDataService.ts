@@ -184,6 +184,9 @@ function getLocal<T>(key: string, fallback: T): T {
 function setLocal<T>(key: string, data: T): void {
   try {
     localStorage.setItem(STORAGE_PREFIX + key, JSON.stringify(data));
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('pcds-cms-updated', { detail: { key } }));
+    }
   } catch (err) {
     console.warn('LocalStorage save error:', err);
   }
@@ -294,11 +297,15 @@ export const CmsService = {
           highlights: d.highlights || [],
           metrics: d.metrics || [],
         }));
-        setLocal('activities', mapped);
-        return mapped;
+        const missing = ACTIVITIES.filter((a) => !mapped.some((m) => m.slug === a.slug));
+        const merged = [...mapped, ...missing];
+        setLocal('activities', merged);
+        return merged;
       }
     } catch {}
-    return getLocal<ActivityItem[]>('activities', ACTIVITIES);
+    const localActs = getLocal<ActivityItem[]>('activities', ACTIVITIES);
+    const missing = ACTIVITIES.filter((a) => !localActs.some((m) => m.slug === a.slug));
+    return missing.length > 0 ? [...localActs, ...missing] : localActs;
   },
 
   async saveActivity(activity: ActivityItem): Promise<ActivityItem> {

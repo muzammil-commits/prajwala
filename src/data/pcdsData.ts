@@ -416,14 +416,14 @@ export const ACTIVITIES: ActivityItem[] = [
   },
   {
     slug: 'self-defence',
-    title: 'Sparsha Counselling & Self-Defence Training Programs',
-    shortTitle: 'Sparsha Counselling',
-    category: 'Women Safety & Counselling',
+    title: 'Self-Defence Training Programs',
+    shortTitle: 'Self-Defence Training',
+    category: 'Women Safety & Empowerment',
     summary:
-      'Organizing professional Sparsha Counselling and self-defence training workshops to equip girls and women with practical self-protection skills, psychological confidence, and personal safety awareness.',
+      'Organizing self-defence training workshops to equip girls and women with practical self-protection skills, physical confidence, and personal safety awareness.',
     fullDescription: [
-      'PCDS organizes professional Sparsha Counselling and self-defence training workshops to equip girls and women with practical self-protection skills, psychological confidence, mental resilience, promote personal safety, and empower them to respond effectively in challenging situations.',
-      "Trained 320 girls and women in Sparsha counselling, self-defence, and personal safety. The training programs were conducted at B.H.H. Women's Degree College, Guntur, Government Women's Degree College, Guntur, and in rural communities of Pattipadu Mandal.",
+      'PCDS organizes professional self-defence training workshops to equip girls and women with practical self-protection skills, physical confidence, promote personal safety, and empower them to respond effectively in challenging situations.',
+      "Trained 320 girls and women in self-defence and personal safety. The training programs were conducted at B.H.H. Women's Degree College, Guntur, Government Women's Degree College, Guntur, and in rural communities of Pattipadu Mandal.",
     ],
     image: '/images/real/services/self-defense-1.jpg',
     galleryImages: [
@@ -431,12 +431,42 @@ export const ACTIVITIES: ActivityItem[] = [
       '/images/real/services/self-defense-2.jpg',
     ],
     highlights: [
-      'Sparsha psychological counselling, emotional resilience, and personal safety awareness',
+      'Practical martial arts and personal safety techniques',
       "Conducted at B.H.H. Women's Degree College & Govt. Women's Degree College, Guntur",
       'Rural outreach in Pattipadu Mandal & selected government/orphanage schools',
-      'Led by expert psychologists and Silambam Association Guntur martial arts instructors',
+      'Led by Silambam Association Guntur martial arts instructors',
     ],
-    metrics: [{ label: 'Girls & Women Trained in Sparsha & Safety', value: '320' }],
+    metrics: [{ label: 'Girls & Women Trained in Self-Defence', value: '320' }],
+  },
+  {
+    slug: 'sparsha-counselling',
+    title: 'Sparsha Counselling Centre (Women & Girls Mental Health Support)',
+    shortTitle: 'Sparsha Counselling Centre',
+    category: 'Mental Health & Counselling',
+    summary:
+      'A dedicated non-clinical mental health support and guidance centre for women and adolescent girls — Listen • Support • Empower (మహిళలు & బాలికల మానసిక సహాయ మరియు మార్గదర్శక కేంద్రం).',
+    fullDescription: [
+      'Sparsha Counselling Centre is a dedicated mental health support and guidance initiative by Prajwala Community Development Society (PCDS) helping women and girls stay mentally strong, face life positively, and find the right path forward. You Are Not Alone — మాట్లాడండి • మనసు తేలిక చేసుకోండి • ధైర్యంగా ముందుకు సాగండి.',
+      'How We Help (మేము ఎలా సహాయము చేస్తాము): Welcome, non-judgmental listening (వినడం — ఆహ్వానపూర్వకంగా, తీర్పు లేకుండా), mental and emotional support, family and relationship guidance, support for financial stress/debt/investment anxiety, academic and exam stress counselling, and support for depression and emotional distress.',
+      'Trained counsellors with a Psychology degree provide compassionate non-clinical support, with referral to a Clinical Psychologist when needed for severe mental health issues. Every conversation is kept 100% confidential (గోప్యతా హామీ) and never shared without consent. Women and girls aged 18+ can visit independently, or below 18 with parent/guardian consent.',
+    ],
+    image: '/assets/activities/sparsha-banner.png',
+    galleryImages: [
+      '/assets/activities/sparsha-banner.png',
+      '/assets/activities/sparsha-telugu-poster.png',
+    ],
+    highlights: [
+      'Non-judgmental listening, emotional support & family/relationship guidance',
+      'Counselling for academic/exam stress, financial anxiety & depression',
+      'Counsellors with Psychology degree + referral to Clinical Psychologist when needed',
+      '100% Confidentiality Guarantee — friendly, supportive & caring atmosphere',
+      'For women & girls aged 18+ independently, or below 18 with parent/guardian consent',
+      'Contact Sparsha Centre: +91 95020 46096 • Door No. 70-13-1708, IPD Colony 2nd Lane, Sangadigunta, Guntur-522003',
+    ],
+    metrics: [
+      { label: 'Confidential Support', value: '100%' },
+      { label: 'Dedicated Centre', value: 'Women & Girls' },
+    ],
   },
   {
     slug: 'blood-donation',

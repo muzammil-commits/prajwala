@@ -243,3 +243,8 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.sponsors_partners;
 ALTER PUBLICATION supabase_realtime ADD TABLE public.impact_metrics;
 ALTER PUBLICATION supabase_realtime ADD TABLE public.website_sections;
 ALTER PUBLICATION supabase_realtime ADD TABLE public.website_settings;
+
+-- Grant schema & table permissions to anon and authenticated roles
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+GRANT ALL ON ALL TABLES IN SCHEMA public TO anon, authenticated;
+GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated;

@@ -34,8 +34,8 @@ export const MajorActivitiesPage: React.FC = () => {
     <div>
       <PageBanner
         title="Major Activities"
-        subtitle="Under the visionary leadership of Prajwala Community Development Society (PCDS), the organization has initiated and implemented 12 community-focused programs aimed at improving the lives of vulnerable and marginalized sections of society."
-        badge="12 Core Programmes & Initiatives"
+        subtitle="Under the visionary leadership of Prajwala Community Development Society (PCDS), the organization has initiated and implemented 13 community-focused programs aimed at improving the lives of vulnerable and marginalized sections of society."
+        badge="13 Core Programmes & Initiatives"
         breadcrumb={[{ label: 'Major Activities' }]}
       />
       <section className="py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -123,8 +123,17 @@ export const ActivityDetailPage: React.FC = () => {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   useEffect(() => {
-    CmsService.getActivities().then((a) => a.length > 0 && setActivities(a)).catch(() => {});
-    CmsService.getAdvisoryTeam().then((t) => t.length > 0 && setAdvisoryTeam(t)).catch(() => {});
+    const load = () => {
+      CmsService.getActivities().then((a) => a.length > 0 && setActivities(a)).catch(() => {});
+      CmsService.getAdvisoryTeam().then((t) => t.length > 0 && setAdvisoryTeam(t)).catch(() => {});
+    };
+    load();
+    window.addEventListener('pcds-cms-updated', load);
+    window.addEventListener('storage', load);
+    return () => {
+      window.removeEventListener('pcds-cms-updated', load);
+      window.removeEventListener('storage', load);
+    };
   }, []);
 
   const index = activities.findIndex((a) => a.slug === slug);
@@ -145,6 +154,10 @@ export const ActivityDetailPage: React.FC = () => {
       case 'self-defence':
         return advisoryTeam.filter((m) =>
           m.name.includes('SIVARAMA KRISHNA')
+        );
+      case 'sparsha-counselling':
+        return advisoryTeam.filter((m) =>
+          ['B. Sharmila', 'B. Krishnabharath'].includes(m.name)
         );
       case 'women-empowerment':
         return advisoryTeam.filter((m) =>
@@ -251,6 +264,80 @@ export const ActivityDetailPage: React.FC = () => {
             </div>
           </ScrollReveal>
         </div>
+
+        {/* Dedicated Sparsha Counselling Centre Official Posters & Telugu Details */}
+        {activity.slug === 'sparsha-counselling' && (
+          <div className="bg-gradient-to-br from-[#FFF9FB] via-white to-[#EDF8EF] rounded-3xl p-6 sm:p-8 shadow-lg border border-[#078B3B]/25 space-y-6">
+            <div className="text-center max-w-3xl mx-auto space-y-2">
+              <span className="inline-block px-3.5 py-1 rounded-full bg-[#082F70] text-white text-xs font-bold uppercase tracking-wider">
+                SPARSHA COUNSELLING CENTRE • స్పర్శ కౌన్సెలింగ్ సెంటర్
+              </span>
+              <h3 className="text-xl sm:text-2xl font-extrabold text-[#082F70]">
+                మహిళలు &amp; బాలికల మానసిక సహాయ మరియు మార్గదర్శక కేంద్రం
+              </h3>
+              <p className="text-sm font-semibold text-[#078B3B]">
+                Listen • Support • Empower — మాట్లాడండి • మనసు తేలిక చేసుకోండి • ధైర్యంగా ముందుకు సాగండి
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              <div className="lg:col-span-6 space-y-4">
+                <button
+                  type="button"
+                  onClick={() => setLightboxIndex(0)}
+                  className="block w-full rounded-2xl overflow-hidden shadow-md border border-slate-200 bg-white cursor-pointer hover:shadow-xl transition-shadow"
+                >
+                  <img
+                    src="/assets/activities/sparsha-banner.png"
+                    alt="Sparsha Counselling Centre Official Banner"
+                    className="w-full h-auto object-contain"
+                  />
+                </button>
+                <div className="bg-white rounded-2xl p-5 border border-slate-200 space-y-3 text-sm text-[#14294A]">
+                  <h4 className="font-bold text-[#082F70] text-base">
+                    ఇక్కడ మీకు లభించేవి (What You Receive Here)
+                  </h4>
+                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm">
+                    <li className="flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-[#078B3B] shrink-0" />
+                      <span>స్నేహపూర్వక వాతావరణం (Friendly Atmosphere)</span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-[#078B3B] shrink-0" />
+                      <span>100% గోప్యతా హామీ (Strict Confidentiality)</span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-[#078B3B] shrink-0" />
+                      <span>సానుకూల మార్గదర్శకం (Positive Guidance)</span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-[#078B3B] shrink-0" />
+                      <span>వ్యక్తిగతంగా శ్రద్ధ, సహాయం (Personal Care)</span>
+                    </li>
+                    <li className="flex items-center gap-2 sm:col-span-2">
+                      <CheckCircle2 className="w-4 h-4 text-[#078B3B] shrink-0" />
+                      <span>ఆత్మవిశ్వాసం వృద్ధికి మద్దతు (Confidence Building &amp; Clinical Psychologist Referral when needed)</span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+
+              <div className="lg:col-span-6">
+                <button
+                  type="button"
+                  onClick={() => setLightboxIndex(1)}
+                  className="block w-full rounded-2xl overflow-hidden shadow-md border border-slate-200 bg-white cursor-pointer hover:shadow-xl transition-shadow"
+                >
+                  <img
+                    src="/assets/activities/sparsha-telugu-poster.png"
+                    alt="Sparsha Counselling Centre Telugu Information Poster"
+                    className="w-full h-auto object-contain"
+                  />
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Authentic Programme Photographs Gallery */}
         {galleryList.length > 1 && (

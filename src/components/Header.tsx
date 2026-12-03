@@ -13,6 +13,7 @@ import {
   Facebook,
   Youtube,
   Instagram,
+  Languages,
 } from 'lucide-react';
 import { ORG_INFO, ACTIVITIES } from '../data/pcdsData';
 
@@ -36,7 +37,32 @@ export const Header: React.FC<{ onOpenDonate: () => void }> = ({ onOpenDonate })
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileOrgOpen, setMobileOrgOpen] = useState(false);
   const [mobileActivitiesOpen, setMobileActivitiesOpen] = useState(false);
+  const [language, setLanguage] = useState<'en' | 'te' | 'hi'>(() => {
+    try {
+      const match = document.cookie.match(/googtrans=\/en\/(te|hi)/);
+      return (match?.[1] as 'te' | 'hi') || 'en';
+    } catch {
+      return 'en';
+    }
+  });
   const location = useLocation();
+
+  const handleLanguageChange = (lang: 'en' | 'te' | 'hi') => {
+    setLanguage(lang);
+    const cookieVal = lang === 'en' ? '/en/en' : `/en/${lang}`;
+    document.cookie = `googtrans=${cookieVal}; path=/`;
+    document.cookie = `googtrans=${cookieVal}; path=/; domain=${window.location.hostname}`;
+
+    const combo = document.querySelector('select.goog-te-combo') as HTMLSelectElement | null;
+    if (combo) {
+      combo.value = lang;
+      combo.dispatchEvent(new Event('change'));
+    } else if (lang !== 'en') {
+      window.location.reload();
+    } else {
+      window.location.reload();
+    }
+  };
 
   const isOrgActive = location.pathname.startsWith('/organization');
   const isActivitiesActive =
@@ -96,6 +122,20 @@ export const Header: React.FC<{ onOpenDonate: () => void }> = ({ onOpenDonate })
             >
               <span>Contact Us</span>
             </NavLink>
+            <span className="text-white/30">|</span>
+            <label className="inline-flex items-center gap-1 bg-white/10 hover:bg-white/20 px-2 py-0.5 rounded-full transition-colors notranslate">
+              <Languages className="w-3.5 h-3.5 text-[#36A852] shrink-0" />
+              <select
+                aria-label="Select Website Language"
+                value={language}
+                onChange={(e) => handleLanguageChange(e.target.value as 'en' | 'te' | 'hi')}
+                className="bg-transparent text-white text-[11px] sm:text-xs font-semibold focus:outline-none cursor-pointer [&>option]:text-[#082F70]"
+              >
+                <option value="en">English</option>
+                <option value="te">తెలుగు</option>
+                <option value="hi">हिन्दी</option>
+              </select>
+            </label>
           </div>
         </div>
       </div>
@@ -229,7 +269,7 @@ export const Header: React.FC<{ onOpenDonate: () => void }> = ({ onOpenDonate })
                           }`
                         }
                       >
-                        All 12 Major Activities
+                        All 13 Major Activities
                       </NavLink>
                       {ACTIVITIES.map((act) => (
                         <NavLink
@@ -425,7 +465,7 @@ export const Header: React.FC<{ onOpenDonate: () => void }> = ({ onOpenDonate })
                           onClick={() => setMobileOpen(false)}
                           className="block px-3 py-2 rounded-lg text-sm font-bold text-[#082F70] hover:bg-[#EDF8EF]"
                         >
-                          All 12 Major Activities
+                          All 13 Major Activities
                         </Link>
                         {ACTIVITIES.map((act) => (
                           <Link
@@ -469,6 +509,23 @@ export const Header: React.FC<{ onOpenDonate: () => void }> = ({ onOpenDonate })
                 >
                   Contact Us
                 </Link>
+
+                <div className="px-4 py-2.5 rounded-xl bg-[#F3F8FC] border border-slate-200/80 flex items-center justify-between gap-2 notranslate">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#082F70]">
+                    <Languages className="w-4 h-4 text-[#078B3B]" />
+                    <span>Language</span>
+                  </span>
+                  <select
+                    aria-label="Select Mobile Website Language"
+                    value={language}
+                    onChange={(e) => handleLanguageChange(e.target.value as 'en' | 'te' | 'hi')}
+                    className="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-xs font-bold text-[#082F70]"
+                  >
+                    <option value="en">English</option>
+                    <option value="te">తెలుగు</option>
+                    <option value="hi">हिन्दी</option>
+                  </select>
+                </div>
               </div>
 
               <div className="p-4 border-t border-slate-100 space-y-2.5">

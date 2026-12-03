@@ -97,7 +97,7 @@ export const Footer: React.FC<{ onOpenDonate: () => void }> = ({ onOpenDonate })
           <img
             src="/assets/logo/pcds-logo.png"
             alt="PCDS Official Logo"
-            className="w-14 h-14 rounded-full bg-white object-contain p-0.5 shadow-md"
+            className="w-20 h-20 rounded-full bg-white object-contain p-1 shadow-lg ring-2 ring-[#36A852]/40 shrink-0"
           />
           <div>
             <div className="font-bold text-base leading-snug">
