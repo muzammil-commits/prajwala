@@ -317,14 +317,14 @@ export const GalleryManager: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Image Source (Cloudinary or Direct URL) *
+                  Image Source (Upload or Direct URL) *
                 </label>
                 <div className="flex gap-2">
                   <input
                     type="text"
                     value={formImage}
                     onChange={(e) => setFormImage(e.target.value)}
-                    placeholder="https://res.cloudinary.com/... or /assets/..."
+                    placeholder="Upload an image or paste URL..."
                     className="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-[#078B3B]"
                     required
                   />

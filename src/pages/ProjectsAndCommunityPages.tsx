@@ -740,7 +740,7 @@ export const ContactPage: React.FC = () => {
 
                 {/* Direct WhatsApp Integration Button */}
                 <a
-                  href="https://wa.me/919502046096?text=Hello%20PCDS%2C%20I%20would%20like%20to%20inquire%20about..."
+                  href={`https://wa.me/${settings.phone.replace(/[^0-9]/g, '')}?text=Hello%20PCDS%2C%20I%20would%20like%20to%20inquire%20about...`}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-full bg-[#078B3B] hover:bg-[#066d2e] text-white text-sm font-bold shadow-md transition-all"

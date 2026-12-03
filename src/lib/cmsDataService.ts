@@ -272,26 +272,13 @@ function isLocalDirty(key: string): boolean {
 export const CmsService = {
   // 1. HERO SLIDES
   async getHeroSlides(): Promise<HeroSlideRecord[]> {
-    if (!isLocalDirty('hero_slides')) {
-      try {
-        const { data, error } = await supabase
-          .from('hero_slides')
-          .select('*')
-          .eq('is_active', true)
-          .order('display_order', { ascending: true });
-
-        if (!error && data && data.length > 0) {
-          setLocal('hero_slides', data);
-          return data as HeroSlideRecord[];
-        }
-      } catch (err) {
-        console.warn('Supabase fetch failed, falling back to cached/local:', err);
-      }
-    }
-    return getLocal<HeroSlideRecord[]>('hero_slides', INITIAL_HERO_SLIDES);
+    const all = await this.getAllHeroSlides();
+    return all.filter((s) => s.is_active);
   },
 
   async getAllHeroSlides(): Promise<HeroSlideRecord[]> {
+    const deleted = getLocal<string[]>('deleted_hero_slides', []);
+    let rows = getLocal<HeroSlideRecord[]>('hero_slides_all', INITIAL_HERO_SLIDES);
     if (!isLocalDirty('hero_slides')) {
       try {
         const { data, error } = await supabase
@@ -300,12 +287,22 @@ export const CmsService = {
           .order('display_order', { ascending: true });
 
         if (!error && data && data.length > 0) {
-          setLocal('hero_slides_all', data);
-          return data as HeroSlideRecord[];
+          rows = data as HeroSlideRecord[];
         }
       } catch {}
     }
-    return getLocal<HeroSlideRecord[]>('hero_slides_all', INITIAL_HERO_SLIDES);
+    const merged: HeroSlideRecord[] = [];
+    for (const def of INITIAL_HERO_SLIDES) {
+      if (deleted.includes(def.id)) continue;
+      const override = rows.find((r) => r.id === def.id);
+      merged.push(override ? { ...def, ...override } : def);
+    }
+    for (const r of rows) {
+      if (!deleted.includes(r.id) && !merged.some((m) => m.id === r.id)) {
+        merged.push(r);
+      }
+    }
+    return merged.sort((a, b) => (a.display_order || 0) - (b.display_order || 0));
   },
 
   async saveHeroSlide(slide: Partial<HeroSlideRecord>): Promise<HeroSlideRecord> {
@@ -352,6 +349,8 @@ export const CmsService = {
     } catch {
       markLocalDirty('hero_slides');
     }
+    const deleted = Array.from(new Set([...getLocal<string[]>('deleted_hero_slides', []), id]));
+    setLocal('deleted_hero_slides', deleted);
     const existing = await this.getAllHeroSlides();
     const updated = existing.filter((s) => s.id !== id);
     setLocal('hero_slides_all', updated);
@@ -443,6 +442,8 @@ export const CmsService = {
 
   // 3. GALLERY ITEMS
   async getGalleryItems(): Promise<GalleryItem[]> {
+    const deleted = getLocal<string[]>('deleted_gallery', []);
+    let rows = getLocal<GalleryItem[]>('gallery_items', GALLERY_ITEMS);
     if (!isLocalDirty('gallery_items')) {
       try {
         const { data, error } = await supabase
@@ -452,19 +453,28 @@ export const CmsService = {
           .order('display_order', { ascending: true });
 
         if (!error && data && data.length > 0) {
-          const mapped: GalleryItem[] = data.map((d: any) => ({
+          rows = data.map((d: any) => ({
             id: d.id,
             title: d.title,
             category: d.category,
             image: d.image,
             caption: d.caption,
           }));
-          setLocal('gallery_items', mapped);
-          return mapped;
         }
       } catch {}
     }
-    return getLocal<GalleryItem[]>('gallery_items', GALLERY_ITEMS);
+    const merged: GalleryItem[] = [];
+    for (const r of rows) {
+      if (!deleted.includes(r.id) && !merged.some((m) => m.id === r.id)) {
+        merged.push(r);
+      }
+    }
+    for (const def of GALLERY_ITEMS) {
+      if (!deleted.includes(def.id) && !merged.some((m) => m.id === def.id)) {
+        merged.push(def);
+      }
+    }
+    return merged;
   },
 
   async saveGalleryItem(item: GalleryItem): Promise<GalleryItem> {
@@ -504,6 +514,8 @@ export const CmsService = {
     } catch {
       markLocalDirty('gallery_items');
     }
+    const deleted = Array.from(new Set([...getLocal<string[]>('deleted_gallery', []), id]));
+    setLocal('deleted_gallery', deleted);
     const updated = existing.filter((g) => g.id !== id);
     setLocal('gallery_items', updated);
     return true;
@@ -729,11 +741,21 @@ export const CmsService = {
 
         if (!error && data && data.length > 0) {
           rows = data as SponsorRecord[];
-          setLocal('sponsors', rows);
         }
       } catch {}
     }
-    return rows.filter((s) => !deleted.includes(s.id));
+    const merged: SponsorRecord[] = [];
+    for (const def of INITIAL_SPONSORS) {
+      if (deleted.includes(def.id)) continue;
+      const override = rows.find((r) => r.id === def.id);
+      merged.push(override ? { ...def, ...override } : def);
+    }
+    for (const r of rows) {
+      if (!deleted.includes(r.id) && !merged.some((m) => m.id === r.id)) {
+        merged.push(r);
+      }
+    }
+    return merged;
   },
 
   async saveSponsor(sponsor: SponsorRecord): Promise<SponsorRecord> {

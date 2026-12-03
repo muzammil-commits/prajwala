@@ -65,7 +65,7 @@ export const AdminLoginPage: React.FC = () => {
           </p>
           <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#EDF8EF] text-[#078B3B] text-[11px] font-bold">
             <ShieldCheck className="w-3.5 h-3.5" />
-            <span>Supabase &amp; Cloudinary Connected</span>
+            <span>Secure CMS Portal • Live Sync</span>
           </div>
         </div>
 

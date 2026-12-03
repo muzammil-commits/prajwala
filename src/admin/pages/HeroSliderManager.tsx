@@ -388,7 +388,7 @@ export const HeroSliderManager: React.FC = () => {
                     ) : (
                       <Upload className="w-3.5 h-3.5" />
                     )}
-                    <span>{uploadingDesktop ? 'Uploading...' : 'Upload to Cloudinary'}</span>
+                    <span>{uploadingDesktop ? 'Uploading...' : 'Upload Image'}</span>
                     <input
                       type="file"
                       accept="image/*"
@@ -405,7 +405,7 @@ export const HeroSliderManager: React.FC = () => {
                     setEditingSlide({ ...editingSlide, desktop_bg: e.target.value })
                   }
                   className="w-full px-3.5 py-2 rounded-lg border border-slate-200 text-xs font-mono bg-white"
-                  placeholder="/assets/backgrounds/... or https://res.cloudinary.com/..."
+                  placeholder="/assets/backgrounds/... or https://..."
                 />
                 {editingSlide.desktop_bg && (
                   <div className="relative aspect-[16/6] rounded-xl overflow-hidden border border-slate-200">
@@ -447,7 +447,7 @@ export const HeroSliderManager: React.FC = () => {
                     setEditingSlide({ ...editingSlide, mobile_bg: e.target.value })
                   }
                   className="w-full px-3.5 py-2 rounded-lg border border-slate-200 text-xs font-mono bg-white"
-                  placeholder="/assets/backgrounds/... or https://res.cloudinary.com/..."
+                  placeholder="/assets/backgrounds/... or https://..."
                 />
               </div>
 

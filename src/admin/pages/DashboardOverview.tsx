@@ -96,7 +96,7 @@ export const DashboardOverview: React.FC = () => {
           </h2>
           <p className="text-sm text-white/90 leading-relaxed">
             Manage every aspect of the public website in real time: update hero slides,
-            edit community activities, upload gallery moments to Cloudinary, monitor contact
+            edit community activities, upload gallery moments, monitor contact
             inquiries, and synchronize with Supabase.
           </p>
           <div className="pt-2 flex flex-wrap gap-3">

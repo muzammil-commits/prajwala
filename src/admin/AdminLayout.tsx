@@ -26,7 +26,7 @@ import { useAdminAuth } from './AdminAuthContext';
 const NAV_ITEMS = [
   { to: '/admin/dashboard', label: 'Dashboard Overview', icon: LayoutDashboard },
   { to: '/admin/hero', label: 'Hero Slider', icon: Sliders },
-  { to: '/admin/activities', label: 'Major Activities (12)', icon: Sparkles },
+  { to: '/admin/activities', label: 'Major Activities', icon: Sparkles },
   { to: '/admin/gallery', label: 'Gallery Management', icon: ImageIcon },
   { to: '/admin/team', label: 'Organization & Teams', icon: Users },
   { to: '/admin/sponsors', label: 'Partners & Sponsors', icon: HandHeart },
