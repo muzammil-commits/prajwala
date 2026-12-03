@@ -94,6 +94,36 @@ export const TeamManager: React.FC = () => {
     }
   };
 
+  const handleDeleteGoverning = async (position: string) => {
+    if (!window.confirm(`Delete "${position}" from Governing Body?`)) return;
+    try {
+      await CmsService.deleteGoverningBodyMember(position);
+      await loadAllTeams();
+    } catch (err: any) {
+      setErrorMsg(err.message);
+    }
+  };
+
+  const handleDeleteImplementation = async (position: string) => {
+    if (!window.confirm(`Delete "${position}" from Implementation Team?`)) return;
+    try {
+      await CmsService.deleteImplementationTeamMember(position);
+      await loadAllTeams();
+    } catch (err: any) {
+      setErrorMsg(err.message);
+    }
+  };
+
+  const handleDeleteAdvisory = async (name: string) => {
+    if (!window.confirm(`Delete "${name}" from Advisory Board?`)) return;
+    try {
+      await CmsService.deleteAdvisoryMember(name);
+      await loadAllTeams();
+    } catch (err: any) {
+      setErrorMsg(err.message);
+    }
+  };
+
   const handleSaveImplementation = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingImplementation) return;
@@ -216,13 +246,20 @@ export const TeamManager: React.FC = () => {
                     <td className="p-3.5 font-bold text-slate-400">{idx + 1}</td>
                     <td className="p-3.5 font-extrabold text-[#082F70]">{m.position}</td>
                     <td className="p-3.5 text-slate-600">{m.responsibility}</td>
-                    <td className="p-3.5 text-right">
+                    <td className="p-3.5 text-right space-x-1">
                       <button
                         onClick={() => setEditingGoverning(m)}
-                        className="p-1.5 rounded-lg text-blue-600 hover:bg-blue-50"
+                        className="p-1.5 rounded-lg text-blue-600 hover:bg-blue-50 cursor-pointer"
                         title="Edit"
                       >
                         <Edit className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={() => handleDeleteGoverning(m.position)}
+                        className="p-1.5 rounded-lg text-red-500 hover:bg-red-50 cursor-pointer"
+                        title="Delete"
+                      >
+                        <Trash2 className="w-4 h-4" />
                       </button>
                     </td>
                   </tr>
@@ -269,12 +306,22 @@ export const TeamManager: React.FC = () => {
                     {item.responsibility}
                   </p>
                 </div>
-                <button
-                  onClick={() => setEditingImplementation(item)}
-                  className="self-end sm:self-auto p-1.5 rounded-lg text-blue-600 hover:bg-blue-50"
-                >
-                  <Edit className="w-4 h-4" />
-                </button>
+                <div className="flex items-center gap-1 self-end sm:self-auto">
+                  <button
+                    onClick={() => setEditingImplementation(item)}
+                    className="p-1.5 rounded-lg text-blue-600 hover:bg-blue-50 cursor-pointer"
+                    title="Edit"
+                  >
+                    <Edit className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={() => handleDeleteImplementation(item.position)}
+                    className="p-1.5 rounded-lg text-red-500 hover:bg-red-50 cursor-pointer"
+                    title="Delete"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
             ))}
           </div>
@@ -336,12 +383,22 @@ export const TeamManager: React.FC = () => {
                         {adv.role}
                       </span>
                     </div>
-                    <button
-                      onClick={() => setEditingAdvisory(adv)}
-                      className="p-1 rounded-lg text-blue-600 hover:bg-blue-50"
-                    >
-                      <Edit className="w-3.5 h-3.5" />
-                    </button>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        onClick={() => setEditingAdvisory(adv)}
+                        className="p-1 rounded-lg text-blue-600 hover:bg-blue-50 cursor-pointer"
+                        title="Edit"
+                      >
+                        <Edit className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        onClick={() => handleDeleteAdvisory(adv.name)}
+                        className="p-1 rounded-lg text-red-500 hover:bg-red-50 cursor-pointer"
+                        title="Delete"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </div>
                   <p className="text-xs text-slate-600 mt-2 line-clamp-2 leading-relaxed">
                     {adv.responsibilities}
@@ -511,6 +568,20 @@ export const TeamManager: React.FC = () => {
                   }
                   className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"
                   required
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Designation / Clinic / Institution
+                </label>
+                <input
+                  type="text"
+                  value={editingAdvisory.designation}
+                  onChange={(e) =>
+                    setEditingAdvisory({ ...editingAdvisory, designation: e.target.value })
+                  }
+                  placeholder="e.g. REAKHA CLINIC, Inner Ring Road, Guntur"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"
                 />
               </div>
               <div>

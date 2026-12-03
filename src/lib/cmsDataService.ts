@@ -511,31 +511,49 @@ export const CmsService = {
 
   // 4. GOVERNING BODY
   async getGoverningBody(): Promise<GoverningBodyMember[]> {
-    try {
-      const { data, error } = await supabase
-        .from('governing_body')
-        .select('*')
-        .eq('is_active', true)
-        .order('display_order', { ascending: true });
+    const deleted = getLocal<string[]>('deleted_governing', []);
+    let rows: GoverningBodyMember[] = getLocal<GoverningBodyMember[]>('governing_body', GOVERNING_BODY);
+    if (!isLocalDirty('governing_body')) {
+      try {
+        const { data, error } = await supabase
+          .from('governing_body')
+          .select('*')
+          .eq('is_active', true)
+          .order('display_order', { ascending: true });
 
-      if (!error && data && data.length > 0) {
-        setLocal('governing_body', data);
-        return data as GoverningBodyMember[];
+        if (!error && data && data.length > 0) {
+          rows = data as GoverningBodyMember[];
+        }
+      } catch {}
+    }
+    const merged = [...rows];
+    for (const def of GOVERNING_BODY) {
+      if (
+        !deleted.includes(def.position) &&
+        !merged.some((m) => m.position.toLowerCase() === def.position.toLowerCase())
+      ) {
+        merged.push(def);
       }
-    } catch {}
-    return getLocal<GoverningBodyMember[]>('governing_body', GOVERNING_BODY);
+    }
+    return merged.filter((m) => !deleted.includes(m.position));
   },
 
   async saveGoverningBodyMember(member: GoverningBodyMember): Promise<GoverningBodyMember> {
     const id = member.id || member.position.toLowerCase().replace(/[^a-z0-9]/g, '-');
+    const existing = await this.getGoverningBody();
     try {
-      await supabase.from('governing_body').upsert({
+      const { error } = await supabase.from('governing_body').upsert({
         id,
         position: member.position,
         responsibility: member.responsibility,
       });
-    } catch {}
-    const existing = await this.getGoverningBody();
+      if (error) markLocalDirty('governing_body');
+      else clearLocalDirty('governing_body');
+    } catch {
+      markLocalDirty('governing_body');
+    }
+    const deleted = getLocal<string[]>('deleted_governing', []).filter((p) => p !== member.position);
+    setLocal('deleted_governing', deleted);
     const updated = existing.some((m) => m.position === member.position || (m.id && m.id === member.id))
       ? existing.map((m) => (m.position === member.position || (m.id && m.id === member.id) ? member : m))
       : [...existing, member];
@@ -543,21 +561,48 @@ export const CmsService = {
     return member;
   },
 
+  async deleteGoverningBodyMember(position: string): Promise<boolean> {
+    const existing = await this.getGoverningBody();
+    const id = position.toLowerCase().replace(/[^a-z0-9]/g, '-');
+    try {
+      const { error } = await supabase.from('governing_body').delete().eq('id', id);
+      if (error) markLocalDirty('governing_body');
+    } catch {
+      markLocalDirty('governing_body');
+    }
+    const deleted = Array.from(new Set([...getLocal<string[]>('deleted_governing', []), position]));
+    setLocal('deleted_governing', deleted);
+    setLocal('governing_body', existing.filter((m) => m.position !== position));
+    return true;
+  },
+
   // 5. IMPLEMENTATION TEAM
   async getImplementationTeam(): Promise<Array<{ position: string; responsibility: string }>> {
-    try {
-      const { data, error } = await supabase
-        .from('implementation_team')
-        .select('*')
-        .eq('is_active', true)
-        .order('display_order', { ascending: true });
+    const deleted = getLocal<string[]>('deleted_implementation', []);
+    let rows = getLocal('implementation_team', IMPLEMENTATION_TEAM);
+    if (!isLocalDirty('implementation_team')) {
+      try {
+        const { data, error } = await supabase
+          .from('implementation_team')
+          .select('*')
+          .eq('is_active', true)
+          .order('display_order', { ascending: true });
 
-      if (!error && data && data.length > 0) {
-        setLocal('implementation_team', data);
-        return data;
+        if (!error && data && data.length > 0) {
+          rows = data;
+        }
+      } catch {}
+    }
+    const merged = [...rows];
+    for (const def of IMPLEMENTATION_TEAM) {
+      if (
+        !deleted.includes(def.position) &&
+        !merged.some((m) => m.position.toLowerCase() === def.position.toLowerCase())
+      ) {
+        merged.push(def);
       }
-    } catch {}
-    return getLocal('implementation_team', IMPLEMENTATION_TEAM);
+    }
+    return merged.filter((m) => !deleted.includes(m.position));
   },
 
   async saveImplementationTeamMember(member: {
@@ -565,49 +610,109 @@ export const CmsService = {
     responsibility: string;
   }): Promise<void> {
     const existing = await this.getImplementationTeam();
-    const updated = existing.some((m) => m.position === member.position)
-      ? existing.map((m) => (m.position === member.position ? member : m))
-      : [...existing, member];
-    setLocal('implementation_team', updated);
     try {
-      await supabase.from('implementation_team').upsert({
+      const { error } = await supabase.from('implementation_team').upsert({
         id: member.position.toLowerCase().replace(/\s+/g, '-'),
         position: member.position,
         responsibility: member.responsibility,
       });
-    } catch {}
+      if (error) markLocalDirty('implementation_team');
+      else clearLocalDirty('implementation_team');
+    } catch {
+      markLocalDirty('implementation_team');
+    }
+    const deleted = getLocal<string[]>('deleted_implementation', []).filter((p) => p !== member.position);
+    setLocal('deleted_implementation', deleted);
+    const updated = existing.some((m) => m.position === member.position)
+      ? existing.map((m) => (m.position === member.position ? member : m))
+      : [...existing, member];
+    setLocal('implementation_team', updated);
+  },
+
+  async deleteImplementationTeamMember(position: string): Promise<boolean> {
+    const existing = await this.getImplementationTeam();
+    const id = position.toLowerCase().replace(/\s+/g, '-');
+    try {
+      const { error } = await supabase.from('implementation_team').delete().eq('id', id);
+      if (error) markLocalDirty('implementation_team');
+    } catch {
+      markLocalDirty('implementation_team');
+    }
+    const deleted = Array.from(new Set([...getLocal<string[]>('deleted_implementation', []), position]));
+    setLocal('deleted_implementation', deleted);
+    setLocal('implementation_team', existing.filter((m) => m.position !== position));
+    return true;
   },
 
   // 6. ADVISORY TEAM
   async getAdvisoryTeam(): Promise<AdvisoryMember[]> {
-    try {
-      const { data, error } = await supabase
-        .from('advisory_team')
-        .select('*')
-        .eq('is_active', true)
-        .order('display_order', { ascending: true });
+    const deleted = getLocal<string[]>('deleted_advisory', []);
+    let rows: AdvisoryMember[] = getLocal<AdvisoryMember[]>('advisory_team', ADVISORY_TEAM);
+    if (!isLocalDirty('advisory_team')) {
+      try {
+        const { data, error } = await supabase
+          .from('advisory_team')
+          .select('*')
+          .eq('is_active', true)
+          .order('display_order', { ascending: true });
 
-      if (!error && data && data.length > 0) {
-        setLocal('advisory_team', data);
-        return data as AdvisoryMember[];
+        if (!error && data && data.length > 0) {
+          rows = data as AdvisoryMember[];
+        }
+      } catch {}
+    }
+    // Always preserve canonical past ADVISORY_TEAM members (unless deleted) + any newly added members
+    const merged: AdvisoryMember[] = [];
+    for (const def of ADVISORY_TEAM) {
+      if (deleted.includes(def.name)) continue;
+      const override = rows.find((r) => r.name.toLowerCase() === def.name.toLowerCase());
+      merged.push(override ? { ...def, ...override } : def);
+    }
+    for (const r of rows) {
+      if (
+        !deleted.includes(r.name) &&
+        !merged.some((m) => m.name.toLowerCase() === r.name.toLowerCase())
+      ) {
+        merged.push(r);
       }
-    } catch {}
-    return getLocal<AdvisoryMember[]>('advisory_team', ADVISORY_TEAM);
+    }
+    return merged;
   },
 
   async saveAdvisoryMember(member: AdvisoryMember): Promise<AdvisoryMember> {
+    const existing = await this.getAdvisoryTeam();
     try {
-      await supabase.from('advisory_team').upsert({
+      const { error } = await supabase.from('advisory_team').upsert({
         id: member.name.toLowerCase().replace(/[^a-z0-9]/g, '-'),
         ...member,
       });
-    } catch {}
-    const existing = await this.getAdvisoryTeam();
-    const updated = existing.some((m) => m.name === member.name)
-      ? existing.map((m) => (m.name === member.name ? member : m))
+      if (error) markLocalDirty('advisory_team');
+      else clearLocalDirty('advisory_team');
+    } catch {
+      markLocalDirty('advisory_team');
+    }
+    const deleted = getLocal<string[]>('deleted_advisory', []).filter((n) => n !== member.name);
+    setLocal('deleted_advisory', deleted);
+    const updated = existing.some((m) => m.name.toLowerCase() === member.name.toLowerCase())
+      ? existing.map((m) => (m.name.toLowerCase() === member.name.toLowerCase() ? member : m))
       : [...existing, member];
     setLocal('advisory_team', updated);
     return member;
+  },
+
+  async deleteAdvisoryMember(name: string): Promise<boolean> {
+    const existing = await this.getAdvisoryTeam();
+    const id = name.toLowerCase().replace(/[^a-z0-9]/g, '-');
+    try {
+      const { error } = await supabase.from('advisory_team').delete().eq('id', id);
+      if (error) markLocalDirty('advisory_team');
+    } catch {
+      markLocalDirty('advisory_team');
+    }
+    const deleted = Array.from(new Set([...getLocal<string[]>('deleted_advisory', []), name]));
+    setLocal('deleted_advisory', deleted);
+    setLocal('advisory_team', existing.filter((m) => m.name !== name));
+    return true;
   },
 
   // 7. PARTNERS & SPONSORS
