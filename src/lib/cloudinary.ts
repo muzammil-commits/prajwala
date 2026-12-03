@@ -21,63 +21,86 @@ let cloudinaryUnsignedUnavailable = false;
 let supabaseBucketUnavailable = false;
 
 /**
- * Compress and resize an image file in-browser so uploads are fast and compact.
+ * Compress and resize an image file in-browser with a hard 1.5s safety timeout
+ * so canvas/Image decoding can never hang the UI.
  */
 async function compressImageToDataUrl(
   file: File | Blob,
-  maxWidth = 1000,
-  quality = 0.8
+  maxWidth = 900,
+  quality = 0.78
 ): Promise<{ dataUrl: string; blob: Blob; width: number; height: number }> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = () => reject(new Error('Failed to read image file'));
     reader.onload = () => {
+      const rawDataUrl = reader.result as string;
+      const timer = setTimeout(() => {
+        resolve({ dataUrl: rawDataUrl, blob: file, width: 0, height: 0 });
+      }, 1500);
+
       const img = new Image();
-      img.onerror = () => reject(new Error('Invalid image file'));
-      img.onload = () => {
-        let { width, height } = img;
-        if (width > maxWidth) {
-          height = Math.round((height * maxWidth) / width);
-          width = maxWidth;
-        }
-        const canvas = document.createElement('canvas');
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) {
-          const dataUrl = reader.result as string;
-          resolve({ dataUrl, blob: file, width, height });
-          return;
-        }
-        ctx.drawImage(img, 0, 0, width, height);
-        const dataUrl = canvas.toDataURL('image/jpeg', quality);
-        canvas.toBlob(
-          (b) => {
-            resolve({ dataUrl, blob: b || file, width, height });
-          },
-          'image/jpeg',
-          quality
-        );
+      img.onerror = () => {
+        clearTimeout(timer);
+        resolve({ dataUrl: rawDataUrl, blob: file, width: 0, height: 0 });
       };
-      img.src = reader.result as string;
+      img.onload = () => {
+        clearTimeout(timer);
+        try {
+          let { width, height } = img;
+          if (width > maxWidth) {
+            height = Math.round((height * maxWidth) / width);
+            width = maxWidth;
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            resolve({ dataUrl: rawDataUrl, blob: file, width, height });
+            return;
+          }
+          ctx.drawImage(img, 0, 0, width, height);
+          const dataUrl = canvas.toDataURL('image/jpeg', quality);
+          let resolved = false;
+          const blobTimer = setTimeout(() => {
+            if (!resolved) {
+              resolved = true;
+              resolve({ dataUrl, blob: file, width, height });
+            }
+          }, 400);
+          canvas.toBlob(
+            (b) => {
+              if (!resolved) {
+                resolved = true;
+                clearTimeout(blobTimer);
+                resolve({ dataUrl, blob: b || file, width, height });
+              }
+            },
+            'image/jpeg',
+            quality
+          );
+        } catch {
+          resolve({ dataUrl: rawDataUrl, blob: file, width: 0, height: 0 });
+        }
+      };
+      img.src = rawDataUrl;
     };
     reader.readAsDataURL(file);
   });
 }
 
 /**
- * Upload an image file quickly: compresses first, tries Cloudinary/Supabase with short timeouts,
- * and falls back immediately to the compressed image so uploads finish in < 1s.
+ * Upload an image file quickly: compresses in-browser, attempts Cloudinary & Supabase
+ * in parallel with a 1.5s cap, and returns immediately with the URL or compressed image.
  */
 export async function uploadToCloudinary(
   file: File | Blob,
   folder: string = 'prajwala/general'
 ): Promise<CloudinaryUploadResult> {
-  // 1. Compress in-browser first (~50-150ms) so any network upload is tiny & fast
   const compressed = await compressImageToDataUrl(file);
 
-  // 2. Try Cloudinary unsigned upload (skip if already known signed in this session)
-  if (!cloudinaryUnsignedUnavailable) {
+  const tryCloudinary = async (): Promise<CloudinaryUploadResult | null> => {
+    if (cloudinaryUnsignedUnavailable) return null;
     const formData = new FormData();
     formData.append('file', compressed.blob);
     formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
@@ -85,8 +108,7 @@ export async function uploadToCloudinary(
 
     const endpoint = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`;
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 3000);
-
+    const timer = setTimeout(() => controller.abort(), 1500);
     try {
       const response = await fetch(endpoint, {
         method: 'POST',
@@ -95,7 +117,6 @@ export async function uploadToCloudinary(
       });
       clearTimeout(timer);
       const data = await response.json();
-
       if (response.ok && !data.error && data.secure_url) {
         return {
           secure_url: data.secure_url,
@@ -112,20 +133,20 @@ export async function uploadToCloudinary(
     } catch {
       clearTimeout(timer);
     }
-  }
+    return null;
+  };
 
-  // 3. Try Supabase Storage bucket 'pcds-media' (skip if already known missing)
-  if (!supabaseBucketUnavailable) {
+  const trySupabase = async (): Promise<CloudinaryUploadResult | null> => {
+    if (supabaseBucketUnavailable) return null;
     try {
       const filePath = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
       const uploadPromise = supabase.storage
         .from('pcds-media')
         .upload(filePath, compressed.blob, { contentType: 'image/jpeg', upsert: true });
       const timeoutPromise = new Promise<{ error: Error }>((resolve) =>
-        setTimeout(() => resolve({ error: new Error('timeout') }), 2500)
+        setTimeout(() => resolve({ error: new Error('timeout') }), 1500)
       );
       const res: any = await Promise.race([uploadPromise, timeoutPromise]);
-
       if (!res?.error) {
         const { data: pub } = supabase.storage.from('pcds-media').getPublicUrl(filePath);
         if (pub?.publicUrl) {
@@ -143,9 +164,13 @@ export async function uploadToCloudinary(
     } catch {
       supabaseBucketUnavailable = true;
     }
-  }
+    return null;
+  };
 
-  // 4. Instant compressed Data URL fallback
+  const [cloudRes, supaRes] = await Promise.all([tryCloudinary(), trySupabase()]);
+  if (cloudRes) return cloudRes;
+  if (supaRes) return supaRes;
+
   return {
     secure_url: compressed.dataUrl,
     public_id: `${folder}/local-${Date.now()}`,
