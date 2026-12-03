@@ -14,19 +14,25 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { CmsService } from '../../lib/cmsDataService';
-import { GoverningBodyMember, AdvisoryMember } from '../../data/pcdsData';
+import {
+  ADVISORY_TEAM,
+  AdvisoryMember,
+  GOVERNING_BODY,
+  GoverningBodyMember,
+  IMPLEMENTATION_TEAM,
+} from '../../data/pcdsData';
 import { uploadToCloudinary } from '../../lib/cloudinary';
 
 type TeamTab = 'governing' | 'implementation' | 'advisory';
 
 export const TeamManager: React.FC = () => {
   const [tab, setTab] = useState<TeamTab>('governing');
-  const [governing, setGoverning] = useState<GoverningBodyMember[]>([]);
+  const [governing, setGoverning] = useState<GoverningBodyMember[]>(GOVERNING_BODY);
   const [implementation, setImplementation] = useState<
     Array<{ position: string; responsibility: string }>
-  >([]);
-  const [advisory, setAdvisory] = useState<AdvisoryMember[]>([]);
-  const [loading, setLoading] = useState(true);
+  >(IMPLEMENTATION_TEAM);
+  const [advisory, setAdvisory] = useState<AdvisoryMember[]>(ADVISORY_TEAM);
+  const [loading, setLoading] = useState(false);
 
   // Edit / modal state
   const [editingGoverning, setEditingGoverning] = useState<GoverningBodyMember | null>(null);

@@ -15,12 +15,12 @@ import {
   Eye,
 } from 'lucide-react';
 import { CmsService } from '../../lib/cmsDataService';
-import { ActivityItem } from '../../data/pcdsData';
+import { ACTIVITIES, ActivityItem } from '../../data/pcdsData';
 import { uploadToCloudinary } from '../../lib/cloudinary';
 
 export const ActivitiesManager: React.FC = () => {
-  const [activities, setActivities] = useState<ActivityItem[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [activities, setActivities] = useState<ActivityItem[]>(ACTIVITIES);
+  const [loading, setLoading] = useState(false);
   const [editingItem, setEditingItem] = useState<ActivityItem | null>(null);
   const [isNew, setIsNew] = useState(false);
   const [uploading, setUploading] = useState(false);

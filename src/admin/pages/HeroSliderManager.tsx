@@ -13,12 +13,12 @@ import {
   AlertCircle,
   Sliders,
 } from 'lucide-react';
-import { CmsService, HeroSlideRecord } from '../../lib/cmsDataService';
+import { CmsService, HeroSlideRecord, INITIAL_HERO_SLIDES } from '../../lib/cmsDataService';
 import { uploadToCloudinary } from '../../lib/cloudinary';
 
 export const HeroSliderManager: React.FC = () => {
-  const [slides, setSlides] = useState<HeroSlideRecord[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [slides, setSlides] = useState<HeroSlideRecord[]>(INITIAL_HERO_SLIDES);
+  const [loading, setLoading] = useState(false);
   const [editingSlide, setEditingSlide] = useState<Partial<HeroSlideRecord> | null>(null);
   const [uploadingDesktop, setUploadingDesktop] = useState(false);
   const [uploadingMobile, setUploadingMobile] = useState(false);

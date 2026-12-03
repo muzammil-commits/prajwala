@@ -13,21 +13,12 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { CmsService } from '../../lib/cmsDataService';
-import { GalleryItem } from '../../data/pcdsData';
+import { GALLERY_CATEGORIES, GALLERY_ITEMS, GalleryItem } from '../../data/pcdsData';
 import { uploadToCloudinary } from '../../lib/cloudinary';
 
-const CATEGORIES = [
-  'All',
-  'Old Age Home',
-  'Women & Youth',
-  'Health & Camps',
-  'Environment',
-  'Sports & Relief',
-];
-
 export const GalleryManager: React.FC = () => {
-  const [items, setItems] = useState<GalleryItem[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [items, setItems] = useState<GalleryItem[]>(GALLERY_ITEMS);
+  const [loading, setLoading] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [editingItem, setEditingItem] = useState<GalleryItem | null>(null);
   const [isNew, setIsNew] = useState(false);
@@ -132,6 +123,10 @@ export const GalleryManager: React.FC = () => {
     }
   };
 
+  const categories = Array.from(
+    new Set(['All', ...GALLERY_CATEGORIES.slice(1), ...items.map((i) => i.category).filter(Boolean)])
+  );
+
   const filteredItems =
     selectedCategory === 'All'
       ? items
@@ -165,7 +160,7 @@ export const GalleryManager: React.FC = () => {
 
       {/* Category Tabs */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
-        {CATEGORIES.map((cat) => {
+        {categories.map((cat) => {
           const count =
             cat === 'All'
               ? items.length
@@ -307,11 +302,13 @@ export const GalleryManager: React.FC = () => {
                   onChange={(e) => setFormCategory(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-[#078B3B]"
                 >
-                  <option value="Old Age Home">Old Age Home</option>
-                  <option value="Women & Youth">Women & Youth</option>
-                  <option value="Health & Camps">Health & Camps</option>
-                  <option value="Environment">Environment</option>
-                  <option value="Sports & Relief">Sports & Relief</option>
+                  {categories
+                    .filter((c) => c !== 'All')
+                    .map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
                 </select>
               </div>
 

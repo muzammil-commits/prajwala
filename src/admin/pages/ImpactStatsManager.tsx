@@ -14,11 +14,11 @@ import {
   Trees,
 } from 'lucide-react';
 import { CmsService } from '../../lib/cmsDataService';
-import { ImpactMetric } from '../../data/pcdsData';
+import { IMPACT_METRICS, ImpactMetric } from '../../data/pcdsData';
 
 export const ImpactStatsManager: React.FC = () => {
-  const [metrics, setMetrics] = useState<ImpactMetric[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [metrics, setMetrics] = useState<ImpactMetric[]>(IMPACT_METRICS);
+  const [loading, setLoading] = useState(false);
   const [editingItem, setEditingItem] = useState<ImpactMetric | null>(null);
   const [saveSuccess, setSaveSuccess] = useState<string | null>(null);
 
