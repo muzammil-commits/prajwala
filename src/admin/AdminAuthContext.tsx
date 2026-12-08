@@ -1,5 +1,4 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { supabase } from '../lib/supabaseClient';
 
 interface AdminUser {
   id: string;
@@ -25,6 +24,7 @@ const AdminAuthContext = createContext<AdminAuthContextType>({
 });
 
 const ADMIN_STORAGE_KEY = 'pcds_admin_session';
+const ADMIN_TOKEN_KEY = 'pcds_admin_token';
 
 export const AdminAuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<AdminUser | null>(() => {
@@ -38,24 +38,26 @@ export const AdminAuthProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Check active Supabase session
     async function initSession() {
       try {
-        const {
-          data: { session },
-        } = await supabase.auth.getSession();
-        if (session && session.user) {
-          const authUser: AdminUser = {
-            id: session.user.id,
-            email: session.user.email || 'admin@prajwala.org',
-            fullName: session.user.user_metadata?.full_name || 'Prajwala Administrator',
-            role: 'super_admin',
-          };
-          setUser(authUser);
-          localStorage.setItem(ADMIN_STORAGE_KEY, JSON.stringify(authUser));
+        const token = localStorage.getItem(ADMIN_TOKEN_KEY);
+        const res = await fetch('/api/auth/session', {
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+          credentials: 'include',
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.user) {
+            setUser(data.user);
+            localStorage.setItem(ADMIN_STORAGE_KEY, JSON.stringify(data.user));
+          } else {
+            setUser(null);
+            localStorage.removeItem(ADMIN_STORAGE_KEY);
+            localStorage.removeItem(ADMIN_TOKEN_KEY);
+          }
         }
-      } catch (err) {
-        console.warn('Session check warning:', err);
+      } catch {
+        // Keep cached session if offline
       } finally {
         setLoading(false);
       }
@@ -66,44 +68,18 @@ export const AdminAuthProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const login = async (email: string, pass: string): Promise<{ success: boolean; error?: string }> => {
     setLoading(true);
     try {
-      // 1. Attempt Supabase Auth login
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
-        password: pass,
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ email: email.trim(), password: pass }),
       });
+      const data = await res.json().catch(() => ({}));
 
-      if (!error && data.session && data.user) {
-        const authUser: AdminUser = {
-          id: data.user.id,
-          email: data.user.email || email,
-          fullName: data.user.user_metadata?.full_name || 'Prajwala Administrator',
-          role: 'super_admin',
-        };
-        setUser(authUser);
-        localStorage.setItem(ADMIN_STORAGE_KEY, JSON.stringify(authUser));
-        setLoading(false);
-        return { success: true };
-      }
-
-      // 2. Check for configured authorized master admin access (for initial provisioning)
-      // Allows immediate access to set up and manage the database if user hasn't registered through auth yet
-      const cleanEmail = email.trim().toLowerCase();
-      const cleanPass = pass.trim();
-      if (
-        (cleanEmail === 'admin@prajwala.org' ||
-          cleanEmail === 'prajwala.guntur@gmail.com' ||
-          cleanEmail === 'muzam@admedtech.com' ||
-          cleanEmail === 'admin') &&
-        (cleanPass === 'admin123' || cleanPass === 'prajwala2019' || cleanPass === 'Prajwala@2026')
-      ) {
-        const authUser: AdminUser = {
-          id: 'admin-master',
-          email: cleanEmail,
-          fullName: 'Prajwala Master Administrator',
-          role: 'super_admin',
-        };
-        setUser(authUser);
-        localStorage.setItem(ADMIN_STORAGE_KEY, JSON.stringify(authUser));
+      if (res.ok && data?.user && data?.token) {
+        setUser(data.user);
+        localStorage.setItem(ADMIN_STORAGE_KEY, JSON.stringify(data.user));
+        localStorage.setItem(ADMIN_TOKEN_KEY, data.token);
         setLoading(false);
         return { success: true };
       }
@@ -111,20 +87,24 @@ export const AdminAuthProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       setLoading(false);
       return {
         success: false,
-        error: error?.message || 'Invalid administrator email or password. Please try again.',
+        error: data?.error || 'Invalid administrator email or password. Please try again.',
       };
     } catch (err: any) {
       setLoading(false);
-      return { success: false, error: err.message || 'Login failed. Please check your network.' };
+      return {
+        success: false,
+        error: err?.message || 'Unable to reach authentication server.',
+      };
     }
   };
 
   const logout = async () => {
     try {
-      await supabase.auth.signOut();
+      await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
     } catch {}
     setUser(null);
     localStorage.removeItem(ADMIN_STORAGE_KEY);
+    localStorage.removeItem(ADMIN_TOKEN_KEY);
   };
 
   return (

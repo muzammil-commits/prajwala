@@ -19,7 +19,6 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { CmsService } from '../../lib/cmsDataService';
-import { checkSupabaseConnection } from '../../lib/supabaseClient';
 
 export const DashboardOverview: React.FC = () => {
   const [stats, setStats] = useState({
@@ -51,7 +50,7 @@ export const DashboardOverview: React.FC = () => {
           CmsService.getAdvisoryTeam(),
           CmsService.getContactSubmissions(),
           CmsService.getImpactMetrics(),
-          checkSupabaseConnection(),
+          CmsService.checkDatabaseHealth(),
         ]);
 
       setStats({
@@ -62,7 +61,11 @@ export const DashboardOverview: React.FC = () => {
         submissionsCount: subs.length,
         metricsCount: metrics.length,
       });
-      setDbStatus(conn);
+      setDbStatus({
+        connected: conn.ok,
+        tablesReady: conn.ok,
+        message: conn.message,
+      });
     } catch (err) {
       console.warn('Dashboard load error:', err);
     } finally {
@@ -77,9 +80,14 @@ export const DashboardOverview: React.FC = () => {
   const handleSeed = async () => {
     setSeeding(true);
     setSeedNotice(null);
-    const res = await CmsService.seedSupabase();
-    setSeeding(false);
-    setSeedNotice(res.message);
+    try {
+      const res = await CmsService.seedDatabase();
+      setSeedNotice(res.message);
+    } catch (err: any) {
+      setSeedNotice(err?.message || 'Seed failed.');
+    } finally {
+      setSeeding(false);
+    }
     loadData();
   };
 
@@ -97,7 +105,7 @@ export const DashboardOverview: React.FC = () => {
           <p className="text-sm text-white/90 leading-relaxed">
             Manage every aspect of the public website in real time: update hero slides,
             edit community activities, upload gallery moments, monitor contact
-            inquiries, and synchronize with Supabase.
+            inquiries, and synchronize with MySQL via Prisma ORM.
           </p>
           <div className="pt-2 flex flex-wrap gap-3">
             <Link
@@ -141,7 +149,7 @@ export const DashboardOverview: React.FC = () => {
           <div>
             <div className="flex items-center gap-2">
               <span className="font-bold text-sm text-[#082F70]">
-                Supabase PostgreSQL Connection
+                MySQL + Prisma ORM Connection
               </span>
               <span
                 className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${
@@ -154,8 +162,7 @@ export const DashboardOverview: React.FC = () => {
               </span>
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
-              {dbStatus?.message ||
-                'Connecting to Supabase (https://znnrcjmwwudmlhqbwfri.supabase.co)...'}
+              {dbStatus?.message || 'Connecting to MySQL via Prisma ORM...'}
             </p>
           </div>
         </div>
@@ -167,7 +174,7 @@ export const DashboardOverview: React.FC = () => {
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#082F70] hover:bg-[#0753A6] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${seeding ? 'animate-spin' : ''}`} />
-            <span>{seeding ? 'Syncing...' : 'Sync Data to Supabase'}</span>
+            <span>{seeding ? 'Syncing...' : 'Seed / Backfill MySQL'}</span>
           </button>
         </div>
       </div>

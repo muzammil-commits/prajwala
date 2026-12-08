@@ -1,0 +1,176 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model MediaAsset {
+  id        String   @id
+  fileName  String
+  mimeType  String
+  bytes     Int
+  width     Int?
+  height    Int?
+  folder    String   @default("general")
+  data      Bytes    @db.LongBlob
+  createdAt DateTime @default(now())
+
+  @@index([folder])
+  @@index([createdAt])
+}
+
+model HeroSlide {
+  id           String   @id
+  eyebrow      String
+  title        String
+  badge        String
+  tagline      String
+  motto        String
+  description  String   @db.Text
+  desktopBg    String   @db.Text
+  mobileBg     String   @db.Text
+  alt          String
+  displayOrder Int      @default(0)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([isActive, displayOrder])
+}
+
+model Activity {
+  id                  String   @id
+  slug                String   @unique
+  title               String
+  shortTitle          String
+  category            String
+  summary             String   @db.Text
+  fullDescriptionJson String   @db.LongText
+  image               String   @db.Text
+  galleryImagesJson   String   @db.LongText
+  highlightsJson      String   @db.LongText
+  metricsJson         String   @db.LongText
+  displayOrder        Int      @default(0)
+  isActive            Boolean  @default(true)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@index([isActive, displayOrder])
+}
+
+model GalleryItem {
+  id           String   @id
+  title        String
+  category     String
+  image        String   @db.Text
+  caption      String   @db.Text
+  displayOrder Int      @default(0)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([isActive, displayOrder])
+  @@index([category])
+}
+
+model GoverningBodyMember {
+  id             String   @id
+  position       String
+  responsibility String   @db.Text
+  displayOrder   Int      @default(0)
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([isActive, displayOrder])
+}
+
+model ImplementationTeamMember {
+  id           String   @id
+  role         String
+  description  String   @db.Text
+  displayOrder Int      @default(0)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([isActive, displayOrder])
+}
+
+model AdvisoryMember {
+  id           String   @id
+  name         String
+  designation  String   @db.Text
+  role         String
+  image        String   @db.Text
+  displayOrder Int      @default(0)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([isActive, displayOrder])
+}
+
+model SponsorPartner {
+  id             String   @id
+  name           String
+  category       String
+  branch         String
+  tagline        String   @db.Text
+  description    String   @db.Text
+  logo           String   @db.Text
+  highlightsJson String   @db.LongText
+  displayOrder   Int      @default(0)
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([isActive, displayOrder])
+}
+
+model ImpactMetric {
+  id           String   @id
+  number       Int
+  suffix       String   @default("")
+  label        String
+  detail       String   @db.Text
+  iconName     String   @default("Award")
+  displayOrder Int      @default(0)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([isActive, displayOrder])
+}
+
+model WebsiteSetting {
+  key       String   @id
+  value     String   @db.LongText
+  updatedAt DateTime @updatedAt
+}
+
+model ContactSubmission {
+  id        String   @id
+  name      String
+  email     String
+  phone     String   @default("")
+  subject   String   @default("")
+  message   String   @db.Text
+  status    String   @default("pending")
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model AdminUser {
+  id           String   @id
+  email        String   @unique
+  passwordHash String
+  fullName     String
+  role         String   @default("super_admin")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}

@@ -135,7 +135,7 @@ export const AdminLoginPage: React.FC = () => {
             {loading ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Authenticating with Supabase...</span>
+                <span>Authenticating...</span>
               </>
             ) : (
               <>

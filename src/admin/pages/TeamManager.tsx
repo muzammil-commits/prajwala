@@ -21,7 +21,7 @@ import {
   GoverningBodyMember,
   IMPLEMENTATION_TEAM,
 } from '../../data/pcdsData';
-import { uploadToCloudinary } from '../../lib/cloudinary';
+import { uploadMediaFile } from '../../lib/mediaUpload';
 
 type TeamTab = 'governing' | 'implementation' | 'advisory';
 
@@ -82,7 +82,7 @@ export const TeamManager: React.FC = () => {
     setUploading(true);
     setErrorMsg(null);
     try {
-      const res = await uploadToCloudinary(file, 'advisory');
+      const res = await uploadMediaFile(file, 'advisory');
       setEditingAdvisory({ ...editingAdvisory, image: res.secure_url });
     } catch (err: any) {
       setErrorMsg(err.message || 'Photo upload failed');

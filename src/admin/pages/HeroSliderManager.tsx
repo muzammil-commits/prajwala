@@ -14,7 +14,7 @@ import {
   Sliders,
 } from 'lucide-react';
 import { CmsService, HeroSlideRecord, INITIAL_HERO_SLIDES } from '../../lib/cmsDataService';
-import { uploadToCloudinary } from '../../lib/cloudinary';
+import { uploadMediaFile } from '../../lib/mediaUpload';
 
 export const HeroSliderManager: React.FC = () => {
   const [slides, setSlides] = useState<HeroSlideRecord[]>(INITIAL_HERO_SLIDES);
@@ -72,7 +72,7 @@ export const HeroSliderManager: React.FC = () => {
     setUploadingDesktop(true);
     setErrorMsg(null);
     try {
-      const res = await uploadToCloudinary(file, 'prajwala/hero');
+      const res = await uploadMediaFile(file, 'hero');
       setEditingSlide((prev) => (prev ? { ...prev, desktop_bg: res.secure_url } : null));
     } catch (err: any) {
       setErrorMsg(err.message || 'Image upload failed. You can also paste an image URL directly.');
@@ -88,7 +88,7 @@ export const HeroSliderManager: React.FC = () => {
     setUploadingMobile(true);
     setErrorMsg(null);
     try {
-      const res = await uploadToCloudinary(file, 'prajwala/hero');
+      const res = await uploadMediaFile(file, 'hero');
       setEditingSlide((prev) => (prev ? { ...prev, mobile_bg: res.secure_url } : null));
     } catch (err: any) {
       setErrorMsg(err.message || 'Image upload failed.');

@@ -13,7 +13,7 @@ import {
   Building,
 } from 'lucide-react';
 import { CmsService, INITIAL_SPONSORS, SponsorRecord } from '../../lib/cmsDataService';
-import { uploadToCloudinary } from '../../lib/cloudinary';
+import { uploadMediaFile } from '../../lib/mediaUpload';
 
 export const SponsorsManager: React.FC = () => {
   const [sponsors, setSponsors] = useState<SponsorRecord[]>(INITIAL_SPONSORS);
@@ -95,7 +95,7 @@ export const SponsorsManager: React.FC = () => {
     setUploading(true);
     setErrorMsg(null);
     try {
-      const res = await uploadToCloudinary(file, 'sponsors');
+      const res = await uploadMediaFile(file, 'sponsors');
       setFormLogo(res.secure_url);
     } catch (err: any) {
       setErrorMsg(err.message || 'Logo upload failed');

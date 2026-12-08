@@ -194,7 +194,7 @@ export const HomePage: React.FC = () => {
   const [loadingAction, setLoadingAction] = useState<'know-more' | 'quick-preview' | null>(null);
   const navigate = useNavigate();
 
-  // Sync dynamic CMS content from Supabase / localStorage
+  // Sync dynamic CMS content from Prisma + MySQL API
   useEffect(() => {
     let active = true;
     const loadAll = () => {

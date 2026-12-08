@@ -48,7 +48,7 @@ export const AdminLayout: React.FC = () => {
         <div className="text-center text-white space-y-3">
           <div className="w-12 h-12 border-4 border-white/20 border-t-[#36A852] rounded-full animate-spin mx-auto" />
           <p className="text-xs font-mono font-bold tracking-widest text-[#36A852] uppercase">
-            Verifying Supabase Admin Session...
+            Verifying Admin Session...
           </p>
         </div>
       </div>

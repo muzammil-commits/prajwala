@@ -11,7 +11,7 @@ import {
   Image as ImageIcon,
 } from 'lucide-react';
 import { CmsService, MediaItem } from '../../lib/cmsDataService';
-import { uploadToCloudinary } from '../../lib/cloudinary';
+import { uploadMediaFile } from '../../lib/mediaUpload';
 
 export const MediaLibraryPage: React.FC = () => {
   const [media, setMedia] = useState<MediaItem[]>([]);
@@ -42,7 +42,7 @@ export const MediaLibraryPage: React.FC = () => {
     if (!file) return;
     setUploading(true);
     try {
-      const res = await uploadToCloudinary(file, 'general');
+      const res = await uploadMediaFile(file, 'general');
       await CmsService.addMediaItem({
         file_name: file.name,
         public_id: res.public_id,

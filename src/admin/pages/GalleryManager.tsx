@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { CmsService } from '../../lib/cmsDataService';
 import { GALLERY_CATEGORIES, GALLERY_ITEMS, GalleryItem } from '../../data/pcdsData';
-import { uploadToCloudinary, SUPPORTED_IMAGE_TYPES, MAX_IMAGE_SIZE_BYTES } from '../../lib/cloudinary';
+import { uploadMediaFile, SUPPORTED_IMAGE_TYPES, MAX_IMAGE_SIZE_BYTES } from '../../lib/mediaUpload';
 
 export const GalleryManager: React.FC = () => {
   const [items, setItems] = useState<GalleryItem[]>(GALLERY_ITEMS);
@@ -94,7 +94,7 @@ export const GalleryManager: React.FC = () => {
     setErrorMsg(null);
     setUploadStatus(`Uploading original image (${(file.size / 1024).toFixed(0)} KB)...`);
     try {
-      const res = await uploadToCloudinary(file, 'gallery');
+      const res = await uploadMediaFile(file, 'gallery');
       setFormImage(res.secure_url);
       setImageMeta({
         width: res.width,

@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { CmsService } from '../../lib/cmsDataService';
 import { ACTIVITIES, ActivityItem } from '../../data/pcdsData';
-import { uploadToCloudinary, SUPPORTED_IMAGE_TYPES, MAX_IMAGE_SIZE_BYTES } from '../../lib/cloudinary';
+import { uploadMediaFile, SUPPORTED_IMAGE_TYPES, MAX_IMAGE_SIZE_BYTES } from '../../lib/mediaUpload';
 
 export const ActivitiesManager: React.FC = () => {
   const [activities, setActivities] = useState<ActivityItem[]>(ACTIVITIES);
@@ -111,7 +111,7 @@ export const ActivitiesManager: React.FC = () => {
     setErrorMsg(null);
     setUploadStatus(`Uploading original image (${(file.size / 1024).toFixed(0)} KB)...`);
     try {
-      const res = await uploadToCloudinary(file, 'activities');
+      const res = await uploadMediaFile(file, 'activities');
       setFormImage(res.secure_url);
       setImageMeta({
         width: res.width,
@@ -390,7 +390,7 @@ export const ActivitiesManager: React.FC = () => {
                 />
               </div>
 
-              {/* Main Image & Cloudinary Upload */}
+              {/* Main Image & Upload */}
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
                   Cover Image URL (or Upload)

@@ -24,7 +24,7 @@ import {
   SectionContentRecord,
   WEBSITE_SECTION_DEFINITIONS,
 } from '../../lib/cmsDataService';
-import { uploadToCloudinary } from '../../lib/cloudinary';
+import { uploadMediaFile } from '../../lib/mediaUpload';
 import { useAdminAuth } from '../AdminAuthContext';
 
 const STATUS_BADGE: Record<ContentStatus, { label: string; cls: string }> = {
@@ -92,7 +92,7 @@ export const SectionContentManager: React.FC = () => {
       subtitle: '',
       description: '',
       image_url: '',
-      cloudinary_public_id: '',
+      media_id: '',
       image_alt: '',
       gallery_urls: [],
       button_text: '',
@@ -125,7 +125,7 @@ export const SectionContentManager: React.FC = () => {
     setErrorMsg(null);
     try {
       const folder = `website/${editing.section_slug || 'general'}`;
-      const res = await uploadToCloudinary(file, folder);
+      const res = await uploadMediaFile(file, folder);
       if (isGallery) {
         setEditing({
           ...editing,
@@ -135,7 +135,7 @@ export const SectionContentManager: React.FC = () => {
         setEditing({
           ...editing,
           image_url: res.secure_url,
-          cloudinary_public_id: res.public_id,
+          media_id: res.public_id,
           image_alt: editing.image_alt || editing.title || file.name,
         });
       }
