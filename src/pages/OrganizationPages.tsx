@@ -103,26 +103,26 @@ const IMPACT_CARD_ICONS: Record<string, React.ReactNode> = {
 };
 
 const ACHIEVEMENT_PHOTOS = [
-  { id: 'ach-0', title: 'Dry Ration Distribution in Urban area', image: '/images/real/achievements/covid_dry_ration_urban.jpg', category: 'COVID-19 Relief', caption: 'PCDS volunteers distributing dry ration kits in urban slums during lockdown.' },
-  { id: 'ach-1', title: 'GGH Hospital Sanitation & Immunity Kits', image: '/images/real/achievements/covid_ggh_sanitation.jpg', category: 'COVID-19 Relief', caption: 'Personal sanitation kits & immunity boosters provided to COVID-19 positive patients at GGH.' },
-  { id: 'ach-2', title: 'Dry Ration Distribution in Rural area', image: '/images/real/achievements/covid_dry_ration_rural.jpg', category: 'COVID-19 Relief', caption: 'Emergency relief and food distribution in remote rural villages.' },
-  { id: 'ach-3', title: 'Old Age Home Senior Citizens Care', image: '/images/real/achievements/old_age_home_1.jpg', category: 'Senior Citizen Care', caption: 'Elderly residents supported with dignity, healthcare, and continuous shelter.' },
-  { id: 'ach-4', title: 'Old Age Home Community Gathering', image: '/images/real/achievements/old_age_home_2.jpg', category: 'Senior Citizen Care', caption: 'Nutritious meals and recreational sessions for senior citizens.' },
-  { id: 'ach-5', title: 'Senior Citizen Healthcare & Wellness', image: '/images/real/achievements/old_age_home_3.jpg', category: 'Senior Citizen Care', caption: 'Regular health screenings and medical guidance for old age home inmates.' },
+  { id: 'ach-0', title: 'Dry Ration Distribution in Urban area', image: '/assets/pcds-real/relief-aid-huts.png', category: 'COVID-19 Relief', caption: 'PCDS volunteers distributing dry ration kits in urban slums during lockdown.' },
+  { id: 'ach-1', title: 'GGH Hospital Sanitation & Immunity Kits', image: '/assets/pcds-real/hospital-patient-aid.png', category: 'COVID-19 Relief', caption: 'Personal sanitation kits & immunity boosters provided to COVID-19 positive patients at GGH.' },
+  { id: 'ach-2', title: 'Dry Ration Distribution in Rural area', image: '/assets/pcds-real/relief-distribution.png', category: 'COVID-19 Relief', caption: 'Emergency relief and food distribution in remote rural villages.' },
+  { id: 'ach-3', title: 'Old Age Home Senior Citizens Care', image: '/assets/pcds-real/old-age-home-checkup.png', category: 'Senior Citizen Care', caption: 'Elderly residents supported with dignity, healthcare, and continuous shelter.' },
+  { id: 'ach-4', title: 'Old Age Home Community Gathering', image: '/assets/pcds-real/elderly-gathering-banner.png', category: 'Senior Citizen Care', caption: 'Nutritious meals and recreational sessions for senior citizens.' },
+  { id: 'ach-5', title: 'Senior Citizen Healthcare & Wellness', image: '/assets/pcds-real/elderly-meal-canopy.png', category: 'Senior Citizen Care', caption: 'Regular health screenings and medical guidance for old age home inmates.' },
   { id: 'ach-6', title: 'Hair Donation Campaigns for Cancer Patients', image: '/images/real/achievements/hair_donation_grid.jpg', category: 'Hair Donation', caption: '17 voluntary donors contributed hair for preparing wigs for cancer patients.' },
-  { id: 'ach-7', title: 'Free Medical Camps Consultation', image: '/images/real/achievements/medical_camps_1.jpg', category: 'Healthcare', caption: 'Free health check-ups and diagnostic consultations for underprivileged communities.' },
-  { id: 'ach-8', title: 'Pediatric & Geriatric Health Screening', image: '/images/real/achievements/medical_camps_2.jpg', category: 'Healthcare', caption: 'Vital signs, diagnostic screening, and basic treatments at community medical camps.' },
-  { id: 'ach-9', title: 'Medicine Distribution & Patient Care', image: '/images/real/achievements/medical_camps_3.jpg', category: 'Healthcare', caption: 'Distributing essential medicines and health counseling.' },
-  { id: 'ach-10', title: 'Community Slum & Village Survey', image: '/images/real/achievements/community_slum_1.jpg', category: 'Community Development', caption: 'Surveying underserved slums lacking basic amenities.' },
-  { id: 'ach-11', title: 'Community Infrastructure Advocacy', image: '/images/real/achievements/community_slum_2.jpg', category: 'Community Development', caption: 'Advocacy reports resulting in improved roads, drinking water, and electricity.' },
-  { id: 'ach-12', title: 'Tailoring Training for Homemakers (2017–2020)', image: '/images/real/achievements/tailoring_1.jpg', category: 'Skill Development', caption: 'Vocational tailoring skills for women and homemakers.' },
-  { id: 'ach-13', title: 'Women Self-Employment Training', image: '/images/real/achievements/tailoring_2.jpg', category: 'Skill Development', caption: 'Empowering women with livelihood promotion and garment stitching.' },
-  { id: 'ach-14', title: 'Block-Level Sports Meet Dignitaries', image: '/images/real/achievements/sports_1.jpg', category: 'Sports & Youth', caption: 'Organized sports meets in collaboration with Nehru Yuva Kendra.' },
-  { id: 'ach-15', title: 'Youth Kabaddi & Athletics Competition', image: '/images/real/achievements/sports_2.jpg', category: 'Sports & Youth', caption: 'Encouraging youth participation and sportsmanship.' },
-  { id: 'ach-16', title: 'Volleyball Tournament', image: '/images/real/achievements/sports_3.jpg', category: 'Sports & Youth', caption: 'Promoting youth wellness and healthy community bonding.' },
+  { id: 'ach-7', title: 'Free Medical Camps Consultation', image: '/assets/pcds-real/medical-camp-canopy.png', category: 'Healthcare', caption: 'Free health check-ups and diagnostic consultations for underprivileged communities.' },
+  { id: 'ach-8', title: 'Pediatric & Geriatric Health Screening', image: '/assets/pcds-real/medical-camp-ecg.png', category: 'Healthcare', caption: 'Vital signs, diagnostic screening, and basic treatments at community medical camps.' },
+  { id: 'ach-9', title: 'Medicine Distribution & Patient Care', image: '/assets/pcds-real/medical-camp-medicines.png', category: 'Healthcare', caption: 'Distributing essential medicines and health counseling.' },
+  { id: 'ach-10', title: 'Community Slum & Village Survey', image: '/assets/pcds-real/rural-community-meeting.png', category: 'Community Development', caption: 'Surveying underserved slums lacking basic amenities.' },
+  { id: 'ach-11', title: 'Community Infrastructure Advocacy', image: '/assets/pcds-real/community-document-presentation.png', category: 'Community Development', caption: 'Advocacy reports resulting in improved roads, drinking water, and electricity.' },
+  { id: 'ach-12', title: 'Tailoring Training for Homemakers (2017–2020)', image: '/assets/pcds-real/tailoring-session.png', category: 'Skill Development', caption: 'Vocational tailoring skills for women and homemakers.' },
+  { id: 'ach-13', title: 'Women Self-Employment Training', image: '/assets/pcds-real/tailoring-group.png', category: 'Skill Development', caption: 'Empowering women with livelihood promotion and garment stitching.' },
+  { id: 'ach-14', title: 'Block-Level Sports Meet Dignitaries', image: '/assets/pcds-real/government-youth-event.png', category: 'Sports & Youth', caption: 'Organized sports meets in collaboration with Nehru Yuva Kendra.' },
+  { id: 'ach-15', title: 'Youth Kabaddi & Athletics Competition', image: '/assets/pcds-real/youth-kabaddi-match.png', category: 'Sports & Youth', caption: 'Encouraging youth participation and sportsmanship.' },
+  { id: 'ach-16', title: 'Volleyball Tournament', image: '/assets/pcds-real/youth-volleyball-match.png', category: 'Sports & Youth', caption: 'Promoting youth wellness and healthy community bonding.' },
   { id: 'ach-17', title: 'Self-Defence Training for Girls and Women', image: '/images/real/achievements/self_defence_collage.jpg', category: 'Women Empowerment', caption: '320 girls and women trained in self-defence and personal safety across colleges and rural mandals.' },
-  { id: 'ach-18', title: 'Environmental Conservation & Tree Plantation', image: '/images/real/achievements/environment_collage.jpg', category: 'Environment', caption: '6,515+ saplings planted and park cleaning drives since 2018.' },
-  { id: 'ach-19', title: 'Child Protection & Legal Awareness Campaigns', image: '/images/real/achievements/child_protection_collage.jpg', category: 'Child Protection', caption: 'Over 3,000 students educated on ERSS 112, Childline 1098, and POCSO Act.' },
+  { id: 'ach-18', title: 'Environmental Conservation & Tree Plantation', image: '/assets/pcds-real/tree-planting-ceremony.png', category: 'Environment', caption: '6,515+ saplings planted and park cleaning drives since 2018.' },
+  { id: 'ach-19', title: 'Child Protection & Legal Awareness Campaigns', image: '/assets/pcds-real/community-seminar.png', category: 'Child Protection', caption: 'Over 3,000 students educated on ERSS 112, Childline 1098, and POCSO Act.' },
 ];
 
 export const AboutPage: React.FC = () => (
@@ -549,7 +549,7 @@ export const ImpactAchievementsPage: React.FC = () => {
                 className="w-full text-left rounded-2xl overflow-hidden shadow-md border-2 border-slate-100 aspect-[4/3] bg-slate-100 group cursor-pointer"
               >
                 <img
-                  src="/images/real/achievements/covid_dry_ration_urban.jpg"
+                  src="/assets/pcds-real/relief-aid-huts.png"
                   alt="Dry Ration Distribution in Urban area"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                 />
@@ -566,7 +566,7 @@ export const ImpactAchievementsPage: React.FC = () => {
                 className="w-full text-left rounded-2xl overflow-hidden shadow-md border-2 border-slate-100 aspect-[4/3] bg-slate-100 group cursor-pointer"
               >
                 <img
-                  src="/images/real/achievements/covid_ggh_sanitation.jpg"
+                  src="/assets/pcds-real/hospital-patient-aid.png"
                   alt="At GGH personal sanitation kits"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                 />
@@ -583,7 +583,7 @@ export const ImpactAchievementsPage: React.FC = () => {
                 className="w-full text-left rounded-2xl overflow-hidden shadow-md border-2 border-slate-100 aspect-[4/3] bg-slate-100 group cursor-pointer"
               >
                 <img
-                  src="/images/real/achievements/covid_dry_ration_rural.jpg"
+                  src="/assets/pcds-real/relief-distribution.png"
                   alt="Dry Ration Distribution in Rural area"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                 />
@@ -618,21 +618,21 @@ export const ImpactAchievementsPage: React.FC = () => {
                 onClick={() => setLightboxIndex(3)}
                 className="rounded-xl overflow-hidden shadow-sm aspect-square bg-slate-100 group cursor-pointer"
               >
-                <img src="/images/real/achievements/old_age_home_1.jpg" alt="PCDS Old Age Home Elders" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                <img src="/assets/pcds-real/old-age-home-checkup.png" alt="PCDS Old Age Home Elders" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
               </button>
               <button
                 type="button"
                 onClick={() => setLightboxIndex(4)}
                 className="rounded-xl overflow-hidden shadow-sm aspect-square bg-slate-100 group cursor-pointer"
               >
-                <img src="/images/real/achievements/old_age_home_2.jpg" alt="Old Age Home Community Gathering" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                <img src="/assets/pcds-real/elderly-gathering-banner.png" alt="Old Age Home Community Gathering" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
               </button>
               <button
                 type="button"
                 onClick={() => setLightboxIndex(5)}
                 className="rounded-xl overflow-hidden shadow-sm aspect-square bg-slate-100 group cursor-pointer"
               >
-                <img src="/images/real/achievements/old_age_home_3.jpg" alt="Care and Support for Seniors" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                <img src="/assets/pcds-real/elderly-meal-canopy.png" alt="Care and Support for Seniors" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
               </button>
             </div>
           </ScrollReveal>
@@ -683,21 +683,21 @@ export const ImpactAchievementsPage: React.FC = () => {
                 onClick={() => setLightboxIndex(7)}
                 className="rounded-xl overflow-hidden shadow-sm aspect-square bg-slate-100 group cursor-pointer"
               >
-                <img src="/images/real/achievements/medical_camps_1.jpg" alt="Medical Camp Doctor Consultation" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                <img src="/assets/pcds-real/medical-camp-canopy.png" alt="Medical Camp Doctor Consultation" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
               </button>
               <button
                 type="button"
                 onClick={() => setLightboxIndex(8)}
                 className="rounded-xl overflow-hidden shadow-sm aspect-square bg-slate-100 group cursor-pointer"
               >
-                <img src="/images/real/achievements/medical_camps_2.jpg" alt="Free Health Screening" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                <img src="/assets/pcds-real/medical-camp-ecg.png" alt="Free Health Screening" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
               </button>
               <button
                 type="button"
                 onClick={() => setLightboxIndex(9)}
                 className="rounded-xl overflow-hidden shadow-sm aspect-square bg-slate-100 group cursor-pointer"
               >
-                <img src="/images/real/achievements/medical_camps_3.jpg" alt="PCDS Health Camp Services" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                <img src="/assets/pcds-real/medical-camp-medicines.png" alt="PCDS Health Camp Services" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
               </button>
             </div>
           </ScrollReveal>
@@ -729,14 +729,14 @@ export const ImpactAchievementsPage: React.FC = () => {
                 onClick={() => setLightboxIndex(10)}
                 className="rounded-xl overflow-hidden shadow-sm aspect-[4/3] bg-slate-100 group cursor-pointer"
               >
-                <img src="/images/real/achievements/community_slum_1.jpg" alt="Slum Community Survey" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                <img src="/assets/pcds-real/rural-community-meeting.png" alt="Slum Community Survey" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
               </button>
               <button
                 type="button"
                 onClick={() => setLightboxIndex(11)}
                 className="rounded-xl overflow-hidden shadow-sm aspect-[4/3] bg-slate-100 group cursor-pointer"
               >
-                <img src="/images/real/achievements/community_slum_2.jpg" alt="Village Community Welfare" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                <img src="/assets/pcds-real/community-document-presentation.png" alt="Village Community Welfare" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
               </button>
             </div>
           </ScrollReveal>
@@ -761,14 +761,14 @@ export const ImpactAchievementsPage: React.FC = () => {
                 onClick={() => setLightboxIndex(12)}
                 className="rounded-xl overflow-hidden aspect-square bg-slate-100 group cursor-pointer"
               >
-                <img src="/images/real/achievements/tailoring_1.jpg" alt="Tailoring Class" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                <img src="/assets/pcds-real/tailoring-session.png" alt="Tailoring Class" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
               </button>
               <button
                 type="button"
                 onClick={() => setLightboxIndex(13)}
                 className="rounded-xl overflow-hidden aspect-square bg-slate-100 group cursor-pointer"
               >
-                <img src="/images/real/achievements/tailoring_2.jpg" alt="Women Tailoring Trainees" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                <img src="/assets/pcds-real/tailoring-group.png" alt="Women Tailoring Trainees" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
               </button>
             </div>
           </ScrollReveal>
@@ -789,21 +789,21 @@ export const ImpactAchievementsPage: React.FC = () => {
                 onClick={() => setLightboxIndex(14)}
                 className="rounded-xl overflow-hidden aspect-square bg-slate-100 group cursor-pointer"
               >
-                <img src="/images/real/achievements/sports_1.jpg" alt="Sports Meet Dignitaries" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                <img src="/assets/pcds-real/government-youth-event.png" alt="Sports Meet Dignitaries" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
               </button>
               <button
                 type="button"
                 onClick={() => setLightboxIndex(15)}
                 className="rounded-xl overflow-hidden aspect-square bg-slate-100 group cursor-pointer"
               >
-                <img src="/images/real/achievements/sports_2.jpg" alt="Kabaddi & Athletics" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                <img src="/assets/pcds-real/youth-kabaddi-match.png" alt="Kabaddi & Athletics" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
               </button>
               <button
                 type="button"
                 onClick={() => setLightboxIndex(16)}
                 className="rounded-xl overflow-hidden aspect-square bg-slate-100 group cursor-pointer"
               >
-                <img src="/images/real/achievements/sports_3.jpg" alt="Volleyball Tournament" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                <img src="/assets/pcds-real/youth-volleyball-match.png" alt="Volleyball Tournament" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
               </button>
             </div>
           </ScrollReveal>
@@ -849,7 +849,7 @@ export const ImpactAchievementsPage: React.FC = () => {
               onClick={() => setLightboxIndex(18)}
               className="w-full text-left rounded-2xl overflow-hidden shadow-md aspect-[16/9] bg-slate-100 group cursor-pointer"
             >
-              <img src="/images/real/achievements/environment_collage.jpg" alt="Park Cleaning and 6,515 Saplings Planted" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+              <img src="/assets/pcds-real/tree-planting-ceremony.png" alt="Park Cleaning and 6,515 Saplings Planted" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
             </button>
           </ScrollReveal>
 
@@ -872,7 +872,7 @@ export const ImpactAchievementsPage: React.FC = () => {
               onClick={() => setLightboxIndex(19)}
               className="w-full text-left rounded-2xl overflow-hidden shadow-md aspect-[16/9] bg-slate-100 group cursor-pointer"
             >
-              <img src="/images/real/achievements/child_protection_collage.jpg" alt="Child Rights & POCSO Act School Campaigns" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+              <img src="/assets/pcds-real/community-seminar.png" alt="Child Rights & POCSO Act School Campaigns" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
             </button>
           </ScrollReveal>
         </div>

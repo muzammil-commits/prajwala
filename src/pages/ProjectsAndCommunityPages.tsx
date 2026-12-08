@@ -49,28 +49,28 @@ export const OngoingProjectsPage: React.FC = () => {
     {
       id: 'oah-1',
       title: 'PCDS Old Age Home Meal Care',
-      image: '/images/real/services/old-age-1.jpg',
+      image: '/assets/pcds-real/old-age-home-checkup.png',
       category: 'Old Age Home',
       caption: 'Nutritious meals and compassionate daily elder care in Sangadi Gunta, Guntur.',
     },
     {
       id: 'oah-2',
       title: 'Senior Citizen Medical Checkups',
-      image: '/images/real/services/old-age-2.jpg',
+      image: '/assets/pcds-real/elderly-gathering-banner.png',
       category: 'Old Age Home',
       caption: 'Regular geriatric healthcare and clinical checkups by advisory medical team.',
     },
     {
       id: 'oah-3',
       title: 'Elder Companionship & Dignity',
-      image: '/images/real/services/old-age-3.jpg',
+      image: '/assets/pcds-real/elderly-meal-canopy.png',
       category: 'Old Age Home',
       caption: 'Emotional support, warmth, and respectful family atmosphere for resident seniors.',
     },
     {
       id: 'oah-4',
       title: 'Residential Care Since Inception',
-      image: '/images/real/services/old-age-4.jpg',
+      image: '/assets/pcds-real/hospital-patient-aid.png',
       category: 'Old Age Home',
       caption: 'Over 46+ senior citizens sheltered and supported since inception.',
     },
@@ -89,7 +89,7 @@ export const OngoingProjectsPage: React.FC = () => {
           <ScrollReveal direction="left" className="lg:col-span-5">
             <div className="relative rounded-2xl overflow-hidden shadow-md aspect-[4/3] group border border-slate-200">
               <img
-                src="/images/real/services/old-age-1.jpg"
+                src="/assets/pcds-real/old-age-home-checkup.png"
                 alt="PCDS Old Age Home Guntur"
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
               />
@@ -366,9 +366,11 @@ export const GalleryPage: React.FC = () => {
         .catch(() => {});
     };
     load();
+    const unsub = CmsService.subscribeToCmsChanges(load);
     window.addEventListener('pcds-cms-updated', load);
     window.addEventListener('storage', load);
     return () => {
+      unsub();
       window.removeEventListener('pcds-cms-updated', load);
       window.removeEventListener('storage', load);
     };
@@ -428,9 +430,9 @@ export const GalleryPage: React.FC = () => {
                   alt={item.title}
                   loading={idx < 6 ? 'eager' : 'lazy'}
                   decoding="async"
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  className="w-full h-full object-cover contrast-[1.03] saturate-[1.05] group-hover:scale-105 transition-transform duration-500"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#082F70]/90 via-[#082F70]/20 to-transparent pointer-events-none" />
+                <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#082F70]/85 via-[#082F70]/30 to-transparent pointer-events-none" />
                 <div className="absolute bottom-4 left-4 right-4 text-white pointer-events-none">
                   <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#078B3B] text-[11px] font-semibold mb-1 shadow-sm">
                     {item.category}

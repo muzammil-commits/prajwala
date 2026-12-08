@@ -23,6 +23,7 @@ export const GalleryManager: React.FC = () => {
   const [editingItem, setEditingItem] = useState<GalleryItem | null>(null);
   const [isNew, setIsNew] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -86,6 +87,7 @@ export const GalleryManager: React.FC = () => {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (saving || uploading) return;
     if (!formTitle.trim() || !formImage.trim()) {
       setErrorMsg('Title and Image URL are required.');
       return;
@@ -99,16 +101,20 @@ export const GalleryManager: React.FC = () => {
       caption: formCaption.trim(),
     };
 
+    setSaving(true);
+    setErrorMsg(null);
     try {
       await CmsService.saveGalleryItem(payload);
-      setSaveSuccess('Gallery item saved successfully!');
+      setSaveSuccess('Gallery item saved & synced to live website!');
       await loadGallery();
       setTimeout(() => {
         setEditingItem(null);
         setSaveSuccess(null);
-      }, 800);
+      }, 650);
     } catch (err: any) {
       setErrorMsg(err.message || 'Failed to save item.');
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -370,10 +376,11 @@ export const GalleryManager: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#078B3B] hover:bg-[#067331] text-white text-xs font-bold shadow-md cursor-pointer"
+                  disabled={saving || uploading}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#078B3B] hover:bg-[#067331] text-white text-xs font-bold shadow-md cursor-pointer disabled:opacity-60"
                 >
                   <Save className="w-4 h-4" />
-                  <span>Save to Gallery</span>
+                  <span>{saving ? 'Saving...' : 'Save to Gallery'}</span>
                 </button>
               </div>
             </form>

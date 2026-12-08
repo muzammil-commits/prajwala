@@ -537,10 +537,10 @@ export const HomePage: React.FC = () => {
                     <img
                       src={FOUNDER_INFO.image}
                       alt={`${FOUNDER_INFO.name} - ${FOUNDER_INFO.designation}`}
-                      className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                      className="w-full h-full object-cover object-top contrast-[1.03] group-hover:scale-105 transition-transform duration-500"
                     />
                   </div>
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#082F70]/90 via-transparent to-transparent pointer-events-none" />
+                  <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#082F70]/85 via-[#082F70]/35 to-transparent pointer-events-none" />
                   <div className="absolute bottom-4 left-4 right-4 text-white">
                     <span className="inline-block px-3 py-1 rounded-full bg-[#078B3B] text-[11px] font-bold uppercase tracking-wider mb-1.5 shadow-sm">
                       {FOUNDER_INFO.designation}
@@ -1342,9 +1342,9 @@ export const HomePage: React.FC = () => {
                     alt={item.title}
                     loading={idx < 3 ? 'eager' : 'lazy'}
                     decoding="async"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    className="w-full h-full object-cover contrast-[1.03] saturate-[1.05] group-hover:scale-105 transition-transform duration-500"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#082F70]/85 via-[#082F70]/15 to-transparent pointer-events-none" />
+                  <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#082F70]/85 via-[#082F70]/30 to-transparent pointer-events-none" />
                   <div className="absolute bottom-4 left-4 right-4 text-white pointer-events-none">
                     <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#078B3B] text-[11px] font-semibold mb-1 shadow-sm">
                       {item.category}

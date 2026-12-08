@@ -468,15 +468,16 @@ export const CmsService = {
           .from('gallery_items')
           .select('*')
           .eq('is_active', true)
-          .order('display_order', { ascending: true });
+          .order('display_order', { ascending: true })
+          .order('created_at', { ascending: false });
 
         if (!error && data && data.length > 0) {
           rows = data.map((d: any) => ({
-            id: d.id,
+            id: String(d.id),
             title: d.title,
             category: d.category,
             image: d.image,
-            caption: d.caption,
+            caption: d.caption || '',
           }));
         }
       } catch {}
@@ -496,46 +497,66 @@ export const CmsService = {
   },
 
   async saveGalleryItem(item: GalleryItem): Promise<GalleryItem> {
-    const id = item.id || `g${Date.now()}`;
+    const id = item.id || `gallery-${Date.now()}`;
+    const now = new Date().toISOString();
     const payload = {
       id,
       title: item.title,
       category: item.category,
       image: item.image,
       caption: item.caption || '',
+      display_order: 0,
       is_active: true,
-      updated_at: new Date().toISOString(),
+      updated_at: now,
     };
 
-    const existing = await this.getGalleryItems();
-    try {
-      const { error } = await supabase.from('gallery_items').upsert(payload);
-      if (error) markLocalDirty('gallery_items');
-      else clearLocalDirty('gallery_items');
-    } catch {
-      markLocalDirty('gallery_items');
+    const { error } = await Promise.race([
+      supabase.from('gallery_items').upsert(payload),
+      new Promise<{ error: Error }>((resolve) =>
+        setTimeout(
+          () => resolve({ error: new Error('Database request timed out. Please check your connection and retry.') }),
+          8000
+        )
+      ),
+    ]);
+
+    if (error) {
+      throw new Error(error.message || 'Failed to save gallery photo to Supabase database.');
     }
 
-    const updated = existing.some((g) => g.id === id)
-      ? existing.map((g) => (g.id === id ? { ...item, id } : g))
-      : [{ ...item, id }, ...existing];
+    clearLocalDirty('gallery_items');
+    const deleted = getLocal<string[]>('deleted_gallery', []).filter((d) => d !== id);
+    setLocal('deleted_gallery', deleted);
+
+    const localRows = getLocal<GalleryItem[]>('gallery_items', GALLERY_ITEMS);
+    const savedItem: GalleryItem = { ...item, id };
+    const updated = localRows.some((g) => g.id === id)
+      ? localRows.map((g) => (g.id === id ? savedItem : g))
+      : [savedItem, ...localRows];
     setLocal('gallery_items', updated);
-    return { ...item, id };
+    return savedItem;
   },
 
   async deleteGalleryItem(id: string): Promise<boolean> {
-    const existing = await this.getGalleryItems();
-    try {
-      const { error } = await supabase.from('gallery_items').delete().eq('id', id);
-      if (error) markLocalDirty('gallery_items');
-      else clearLocalDirty('gallery_items');
-    } catch {
-      markLocalDirty('gallery_items');
+    const { error } = await Promise.race([
+      supabase.from('gallery_items').delete().eq('id', id),
+      new Promise<{ error: Error }>((resolve) =>
+        setTimeout(
+          () => resolve({ error: new Error('Database delete timed out. Please retry.') }),
+          8000
+        )
+      ),
+    ]);
+
+    if (error) {
+      throw new Error(error.message || 'Failed to delete gallery photo from Supabase database.');
     }
+
+    clearLocalDirty('gallery_items');
     const deleted = Array.from(new Set([...getLocal<string[]>('deleted_gallery', []), id]));
     setLocal('deleted_gallery', deleted);
-    const updated = existing.filter((g) => g.id !== id);
-    setLocal('gallery_items', updated);
+    const localRows = getLocal<GalleryItem[]>('gallery_items', GALLERY_ITEMS);
+    setLocal('gallery_items', localRows.filter((g) => g.id !== id));
     return true;
   },
 
