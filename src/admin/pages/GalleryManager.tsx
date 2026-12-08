@@ -36,7 +36,9 @@ export const GalleryManager: React.FC = () => {
   const [formCaption, setFormCaption] = useState('');
 
   useEffect(() => {
-    loadGallery();
+    CmsService.syncLocalGalleryToCloud()
+      .catch(() => 0)
+      .finally(() => loadGallery());
   }, []);
 
   const loadGallery = async () => {

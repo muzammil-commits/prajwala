@@ -490,42 +490,101 @@ export const CmsService = {
     return true;
   },
 
-  // 3. GALLERY ITEMS
+  // 3. GALLERY ITEMS (Cross-device Supabase-first sync)
   async getGalleryItems(): Promise<GalleryItem[]> {
-    const deleted = getLocal<string[]>('deleted_gallery', []);
-    let rows = getLocal<GalleryItem[]>('gallery_items', GALLERY_ITEMS);
-    if (!isLocalDirty('gallery_items')) {
-      try {
-        const { data, error } = await supabase
+    const localDeleted = getLocal<string[]>('deleted_gallery', []);
+    let rows: GalleryItem[] | null = null;
+    const inactiveIds = new Set<string>(localDeleted);
+
+    try {
+      const { data, error } = await Promise.race([
+        supabase
           .from('gallery_items')
           .select('*')
-          .eq('is_active', true)
           .order('display_order', { ascending: true })
-          .order('created_at', { ascending: false });
+          .order('created_at', { ascending: false }),
+        new Promise<{ data: null; error: Error }>((resolve) =>
+          setTimeout(() => resolve({ data: null, error: new Error('timeout') }), 6000)
+        ),
+      ]);
 
-        if (!error && data && data.length > 0) {
-          rows = data.map((d: any) => ({
-            id: String(d.id),
+      if (!error && Array.isArray(data)) {
+        rows = [];
+        for (const d of data as any[]) {
+          const id = String(d.id);
+          if (d.is_active === false) {
+            inactiveIds.add(id);
+            continue;
+          }
+          rows.push({
+            id,
             title: d.title,
             category: d.category,
             image: d.image,
             caption: d.caption || '',
-          }));
+          });
         }
-      } catch {}
-    }
+      }
+    } catch {}
+
+    const sourceRows = rows !== null ? rows : getLocal<GalleryItem[]>('gallery_items', GALLERY_ITEMS);
     const merged: GalleryItem[] = [];
-    for (const r of rows) {
-      if (!deleted.includes(r.id) && !merged.some((m) => m.id === r.id)) {
+    for (const r of sourceRows) {
+      if (!inactiveIds.has(r.id) && !merged.some((m) => m.id === r.id)) {
         merged.push(r);
       }
     }
     for (const def of GALLERY_ITEMS) {
-      if (!deleted.includes(def.id) && !merged.some((m) => m.id === def.id)) {
+      if (!inactiveIds.has(def.id) && !merged.some((m) => m.id === def.id)) {
         merged.push(def);
       }
     }
+    try {
+      localStorage.setItem(STORAGE_PREFIX + 'gallery_items', JSON.stringify(merged));
+    } catch {}
     return merged;
+  },
+
+  async syncLocalGalleryToCloud(): Promise<number> {
+    try {
+      const localRows = getLocal<GalleryItem[]>('gallery_items', []);
+      if (!localRows || localRows.length === 0) return 0;
+
+      const { data: remoteRows, error } = await supabase
+        .from('gallery_items')
+        .select('id');
+      if (error || !Array.isArray(remoteRows)) return 0;
+
+      const remoteIds = new Set(remoteRows.map((r: any) => String(r.id)));
+      const defaultIds = new Set(GALLERY_ITEMS.map((g) => g.id));
+      const toUpload = localRows.filter(
+        (item) => item.id && item.image && !remoteIds.has(item.id) && !defaultIds.has(item.id)
+      );
+
+      if (toUpload.length === 0) {
+        clearLocalDirty('gallery_items');
+        return 0;
+      }
+
+      const now = new Date().toISOString();
+      const payloads = toUpload.map((item) => ({
+        id: item.id,
+        title: item.title,
+        category: item.category || 'Old Age Home',
+        image: item.image,
+        caption: item.caption || '',
+        display_order: 0,
+        is_active: true,
+        updated_at: now,
+      }));
+
+      const { error: upsertErr } = await supabase.from('gallery_items').upsert(payloads);
+      if (!upsertErr) {
+        clearLocalDirty('gallery_items');
+        return payloads.length;
+      }
+    } catch {}
+    return 0;
   },
 
   async saveGalleryItem(item: GalleryItem): Promise<GalleryItem> {
@@ -570,8 +629,22 @@ export const CmsService = {
   },
 
   async deleteGalleryItem(id: string): Promise<boolean> {
+    const isDefaultItem = GALLERY_ITEMS.some((g) => g.id === id);
+    const op = isDefaultItem
+      ? supabase.from('gallery_items').upsert({
+          id,
+          title: 'Archived',
+          category: 'Archived',
+          image: '',
+          caption: '',
+          display_order: 999,
+          is_active: false,
+          updated_at: new Date().toISOString(),
+        })
+      : supabase.from('gallery_items').delete().eq('id', id);
+
     const { error } = await Promise.race([
-      supabase.from('gallery_items').delete().eq('id', id),
+      op,
       new Promise<{ error: Error }>((resolve) =>
         setTimeout(
           () => resolve({ error: new Error('Database delete timed out. Please retry.') }),
