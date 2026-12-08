@@ -120,7 +120,7 @@ const ACHIEVEMENT_PHOTOS = [
   { id: 'ach-14', title: 'Block-Level Sports Meet Dignitaries', image: '/assets/pcds-real/government-youth-event.png', category: 'Sports & Youth', caption: 'Organized sports meets in collaboration with Nehru Yuva Kendra.' },
   { id: 'ach-15', title: 'Youth Kabaddi & Athletics Competition', image: '/assets/pcds-real/youth-kabaddi-match.png', category: 'Sports & Youth', caption: 'Encouraging youth participation and sportsmanship.' },
   { id: 'ach-16', title: 'Volleyball Tournament', image: '/assets/pcds-real/youth-volleyball-match.png', category: 'Sports & Youth', caption: 'Promoting youth wellness and healthy community bonding.' },
-  { id: 'ach-17', title: 'Self-Defence Training for Girls and Women', image: '/images/real/achievements/self_defence_collage.jpg', category: 'Women Empowerment', caption: '320 girls and women trained in self-defence and personal safety across colleges and rural mandals.' },
+  { id: 'ach-17', title: 'Self-Defence Training for Girls and Women', image: '/assets/pcds-real/self-defense-silambam.png', category: 'Women Empowerment', caption: '320 girls and women trained in self-defence and personal safety across colleges and rural mandals.' },
   { id: 'ach-18', title: 'Environmental Conservation & Tree Plantation', image: '/assets/pcds-real/tree-planting-ceremony.png', category: 'Environment', caption: '6,515+ saplings planted and park cleaning drives since 2018.' },
   { id: 'ach-19', title: 'Child Protection & Legal Awareness Campaigns', image: '/assets/pcds-real/community-seminar.png', category: 'Child Protection', caption: 'Over 3,000 students educated on ERSS 112, Childline 1098, and POCSO Act.' },
 ];
@@ -139,7 +139,7 @@ export const AboutPage: React.FC = () => (
         <ScrollReveal direction="left" className="lg:col-span-5 space-y-4">
           <div className="relative rounded-3xl overflow-hidden shadow-xl aspect-[4/3] group border border-slate-200">
             <img
-              src="/images/real/office/ngoofc.jpg"
+              src="/assets/pcds-real/pcds-headquarters.png"
               alt="Prajwala Community Development Society Official Headquarters"
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
             />
@@ -823,7 +823,7 @@ export const ImpactAchievementsPage: React.FC = () => {
               onClick={() => setLightboxIndex(17)}
               className="w-full text-left rounded-xl overflow-hidden aspect-[4/3] bg-slate-100 group cursor-pointer"
             >
-              <img src="/images/real/achievements/self_defence_collage.jpg" alt="Silambam Self-Defence Classes" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+              <img src="/assets/pcds-real/self-defense-silambam.png" alt="Silambam Self-Defence Classes" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
             </button>
           </ScrollReveal>
         </div>

@@ -180,9 +180,9 @@ export const ACTIVITIES: ActivityItem[] = [
       'Prajwala Community Development Society (PCDS) organizes dedicated Hair Donation Campaigns to support cancer patients undergoing chemotherapy and treatment.',
       'Successfully organized 3 Hair Donation Camps, where 17 voluntary hair donors contributed their hair to support the preparation of wigs for cancer patients, restoring hope and confidence.',
     ],
-    image: '/images/real/services/hair-donation-1.jpg',
+    image: '/assets/pcds-real/hair-donation-clean.png',
     galleryImages: [
-      '/images/real/services/hair-donation-1.jpg',
+      '/assets/pcds-real/hair-donation-clean.png',
       '/images/real/services/hair-donation-2.jpg',
       '/images/real/services/hair-donation-3.jpg',
     ],
@@ -432,10 +432,10 @@ export const ACTIVITIES: ActivityItem[] = [
       'PCDS organizes professional self-defence training workshops to equip girls and women with practical self-protection skills, physical confidence, promote personal safety, and empower them to respond effectively in challenging situations.',
       "Trained 320 girls and women in self-defence and personal safety. The training programs were conducted at B.H.H. Women's Degree College, Guntur, Government Women's Degree College, Guntur, and in rural communities of Pattipadu Mandal.",
     ],
-    image: '/images/real/services/self-defense-1.jpg',
+    image: '/assets/pcds-real/self-defense-silambam.png',
     galleryImages: [
-      '/images/real/services/self-defense-1.jpg',
-      '/images/real/services/self-defense-2.jpg',
+      '/assets/pcds-real/self-defense-silambam.png',
+      '/assets/pcds-real/self-defense-workshop.png',
     ],
     highlights: [
       'Practical martial arts and personal safety techniques',
@@ -911,7 +911,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     id: 'g5',
     title: 'Voluntary Hair Donation Camp for Cancer Wigs',
     category: 'Hair Donation',
-    image: '/images/real/services/hair-donation-1.jpg',
+    image: '/assets/pcds-real/hair-donation-clean.png',
     caption: '17 voluntary donors contributed hair to prepare custom wigs for underprivileged cancer patients.',
   },
   {
@@ -967,14 +967,14 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     id: 'g13',
     title: 'Self-Defence Workshop for College Girls',
     category: 'Women & Self-Defence',
-    image: '/images/real/services/self-defense-1.jpg',
+    image: '/assets/pcds-real/self-defense-silambam.png',
     caption: 'Trained 320 girls and women in practical martial arts self-protection at B.H.H. Degree College.',
   },
   {
     id: 'g14',
     title: 'Martial Arts & Personal Safety Training',
     category: 'Women & Self-Defence',
-    image: '/images/real/services/self-defense-2.jpg',
+    image: '/assets/pcds-real/self-defense-workshop.png',
     caption: 'Empowering women with confidence, physical techniques, and emergency response training.',
   },
   {
@@ -1079,7 +1079,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     id: 'g27',
     title: 'PCDS Society Registered Headquarters',
     category: 'Offices & Team',
-    image: '/images/real/office/ngoofc.jpg',
+    image: '/assets/pcds-real/pcds-headquarters.png',
     caption: 'Registered headquarters and central coordination center in Sangadi Gunta Area, Guntur.',
   },
   {
