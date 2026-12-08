@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { CmsService } from '../../lib/cmsDataService';
 import { GALLERY_CATEGORIES, GALLERY_ITEMS, GalleryItem } from '../../data/pcdsData';
-import { uploadToCloudinary } from '../../lib/cloudinary';
+import { uploadToCloudinary, SUPPORTED_IMAGE_TYPES, MAX_IMAGE_SIZE_BYTES } from '../../lib/cloudinary';
 
 export const GalleryManager: React.FC = () => {
   const [items, setItems] = useState<GalleryItem[]>(GALLERY_ITEMS);
@@ -24,6 +24,8 @@ export const GalleryManager: React.FC = () => {
   const [isNew, setIsNew] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [uploadStatus, setUploadStatus] = useState<string | null>(null);
+  const [imageMeta, setImageMeta] = useState<{ width?: number; height?: number; bytes?: number } | null>(null);
   const [saveSuccess, setSaveSuccess] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -55,6 +57,8 @@ export const GalleryManager: React.FC = () => {
     setFormCategory(item.category || 'Old Age Home');
     setFormImage(item.image);
     setFormCaption(item.caption || '');
+    setImageMeta(null);
+    setUploadStatus(null);
     setSaveSuccess(null);
     setErrorMsg(null);
   };
@@ -72,13 +76,32 @@ export const GalleryManager: React.FC = () => {
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
+
+    if (file.type && !SUPPORTED_IMAGE_TYPES.includes(file.type.toLowerCase())) {
+      setErrorMsg(`Unsupported format (${file.type}). Please select JPG, PNG, WebP, GIF, or AVIF.`);
+      return;
+    }
+    if (file.size > MAX_IMAGE_SIZE_BYTES) {
+      setErrorMsg(`File is too large (${(file.size / (1024 * 1024)).toFixed(2)} MB). Max allowed is 15 MB.`);
+      return;
+    }
+
     setUploading(true);
     setErrorMsg(null);
+    setUploadStatus(`Uploading original image (${(file.size / 1024).toFixed(0)} KB)...`);
     try {
       const res = await uploadToCloudinary(file, 'gallery');
       setFormImage(res.secure_url);
+      setImageMeta({
+        width: res.width,
+        height: res.height,
+        bytes: res.bytes || file.size,
+      });
+      setUploadStatus('Original-quality image uploaded! Click "Save to Gallery" to publish.');
     } catch (err: any) {
+      setUploadStatus(null);
       setErrorMsg(err.message || 'Image upload failed. You can paste a direct URL.');
     } finally {
       setUploading(false);
@@ -253,8 +276,8 @@ export const GalleryManager: React.FC = () => {
       {/* Upload / Edit Modal */}
       {editingItem && (
         <div className="fixed inset-0 z-50 bg-[#082F70]/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200">
-            <div className="p-5 bg-[#082F70] text-white flex items-center justify-between">
+          <div className="bg-white rounded-3xl shadow-2xl max-w-lg w-full max-h-[90vh] flex flex-col overflow-hidden border border-slate-200">
+            <div className="p-5 bg-[#082F70] text-white flex items-center justify-between shrink-0">
               <div>
                 <span className="text-[10px] text-[#36A852] font-black uppercase tracking-wider">
                   {isNew ? 'New Gallery Upload' : 'Edit Gallery Item'}
@@ -264,6 +287,7 @@ export const GalleryManager: React.FC = () => {
                 </h3>
               </div>
               <button
+                type="button"
                 onClick={() => setEditingItem(null)}
                 className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white cursor-pointer"
               >
@@ -271,7 +295,7 @@ export const GalleryManager: React.FC = () => {
               </button>
             </div>
 
-            <form onSubmit={handleSave} className="p-5 space-y-4">
+            <form onSubmit={handleSave} className="p-5 space-y-4 overflow-y-auto">
               {saveSuccess && (
                 <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800 text-xs flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600" />
@@ -324,15 +348,18 @@ export const GalleryManager: React.FC = () => {
                 <div className="flex gap-2">
                   <input
                     type="text"
-                    value={formImage}
+                    value={formImage.startsWith('data:') ? '' : formImage}
                     onChange={(e) => setFormImage(e.target.value)}
-                    placeholder="Upload an image or paste URL..."
+                    placeholder={
+                      formImage.startsWith('data:')
+                        ? 'Image uploaded (ready to save) — or paste new URL...'
+                        : 'Upload an image or paste URL...'
+                    }
                     className="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-[#078B3B]"
-                    required
                   />
                   <label className="inline-flex items-center gap-1.5 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold cursor-pointer border border-slate-200">
                     <Upload className="w-3.5 h-3.5" />
-                    <span>{uploading ? '...' : 'Upload'}</span>
+                    <span>{uploading ? 'Uploading...' : 'Upload'}</span>
                     <input
                       type="file"
                       accept="image/*"
@@ -342,13 +369,42 @@ export const GalleryManager: React.FC = () => {
                     />
                   </label>
                 </div>
+                {uploadStatus && (
+                  <p className="mt-1.5 text-[11px] font-semibold text-[#078B3B]">
+                    {uploadStatus}
+                  </p>
+                )}
                 {formImage && (
-                  <div className="mt-2 h-32 rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
-                    <img
-                      src={formImage}
-                      alt="Preview"
-                      className="w-full h-full object-cover"
-                    />
+                  <div className="mt-2 flex items-center gap-3">
+                    <div className="h-28 w-44 rounded-xl overflow-hidden border border-slate-200 bg-slate-50 shrink-0">
+                      <img
+                        src={formImage}
+                        alt="Preview"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    {imageMeta && (
+                      <div className="text-[11px] text-slate-600 space-y-0.5">
+                        {imageMeta.width && imageMeta.height ? (
+                          <div>
+                            Resolution:{' '}
+                            <span className="font-bold text-[#082F70]">
+                              {imageMeta.width} × {imageMeta.height} px
+                            </span>
+                          </div>
+                        ) : null}
+                        {imageMeta.bytes ? (
+                          <div>
+                            Original Size:{' '}
+                            <span className="font-bold text-[#082F70]">
+                              {imageMeta.bytes >= 1024 * 1024
+                                ? `${(imageMeta.bytes / (1024 * 1024)).toFixed(2)} MB`
+                                : `${Math.round(imageMeta.bytes / 1024)} KB`}
+                            </span>
+                          </div>
+                        ) : null}
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -366,6 +422,12 @@ export const GalleryManager: React.FC = () => {
                 />
               </div>
 
+              {errorMsg && (
+                <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-800 text-xs">
+                  {errorMsg}
+                </div>
+              )}
+
               <div className="pt-3 border-t border-slate-200 flex items-center justify-end gap-2">
                 <button
                   type="button"
@@ -380,7 +442,7 @@ export const GalleryManager: React.FC = () => {
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#078B3B] hover:bg-[#067331] text-white text-xs font-bold shadow-md cursor-pointer disabled:opacity-60"
                 >
                   <Save className="w-4 h-4" />
-                  <span>{saving ? 'Saving...' : 'Save to Gallery'}</span>
+                  <span>{uploading ? 'Uploading...' : saving ? 'Saving...' : 'Save to Gallery'}</span>
                 </button>
               </div>
             </form>
