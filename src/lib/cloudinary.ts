@@ -1,5 +1,5 @@
 // Image Upload Utility for Prajwala Admin Panel
-// Tries Cloudinary first, then Supabase Storage, then optimized compressed Data URL fallback
+// Preserves original file quality, dimensions, and aspect ratio across Cloudinary and Supabase Storage.
 
 import { supabase } from './supabaseClient';
 
@@ -10,6 +10,7 @@ export interface CloudinaryUploadResult {
   height?: number;
   format?: string;
   bytes?: number;
+  storage_provider?: 'cloudinary' | 'supabase';
 }
 
 export const CLOUDINARY_CLOUD_NAME =
@@ -17,98 +18,91 @@ export const CLOUDINARY_CLOUD_NAME =
 export const CLOUDINARY_UPLOAD_PRESET =
   import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET || 'ml_default';
 
-let cloudinaryUnsignedUnavailable = false;
-let supabaseBucketUnavailable = false;
+export const SUPPORTED_IMAGE_TYPES = [
+  'image/jpeg',
+  'image/jpg',
+  'image/png',
+  'image/webp',
+  'image/gif',
+  'image/avif',
+];
+export const MAX_IMAGE_SIZE_BYTES = 15 * 1024 * 1024; // 15 MB
 
 /**
- * Compress and resize an image file in-browser with a hard 1.5s safety timeout
- * so canvas/Image decoding can never hang the UI.
+ * Read natural pixel dimensions of an image file without modifying or compressing it.
  */
-async function compressImageToDataUrl(
-  file: File | Blob,
-  maxWidth = 640,
-  quality = 0.72
-): Promise<{ dataUrl: string; blob: Blob; width: number; height: number }> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error('Failed to read image file'));
-    reader.onload = () => {
-      const rawDataUrl = reader.result as string;
-      const timer = setTimeout(() => {
-        resolve({ dataUrl: rawDataUrl, blob: file, width: 0, height: 0 });
-      }, 1500);
+export async function getImageDimensions(
+  file: File | Blob
+): Promise<{ width: number; height: number }> {
+  return new Promise((resolve) => {
+    const objectUrl = URL.createObjectURL(file);
+    const timer = setTimeout(() => {
+      URL.revokeObjectURL(objectUrl);
+      resolve({ width: 0, height: 0 });
+    }, 2000);
 
-      const img = new Image();
-      img.onerror = () => {
-        clearTimeout(timer);
-        resolve({ dataUrl: rawDataUrl, blob: file, width: 0, height: 0 });
-      };
-      img.onload = () => {
-        clearTimeout(timer);
-        try {
-          let { width, height } = img;
-          if (width > maxWidth) {
-            height = Math.round((height * maxWidth) / width);
-            width = maxWidth;
-          }
-          const canvas = document.createElement('canvas');
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext('2d');
-          if (!ctx) {
-            resolve({ dataUrl: rawDataUrl, blob: file, width, height });
-            return;
-          }
-          ctx.drawImage(img, 0, 0, width, height);
-          const dataUrl = canvas.toDataURL('image/jpeg', quality);
-          let resolved = false;
-          const blobTimer = setTimeout(() => {
-            if (!resolved) {
-              resolved = true;
-              resolve({ dataUrl, blob: file, width, height });
-            }
-          }, 400);
-          canvas.toBlob(
-            (b) => {
-              if (!resolved) {
-                resolved = true;
-                clearTimeout(blobTimer);
-                resolve({ dataUrl, blob: b || file, width, height });
-              }
-            },
-            'image/jpeg',
-            quality
-          );
-        } catch {
-          resolve({ dataUrl: rawDataUrl, blob: file, width: 0, height: 0 });
-        }
-      };
-      img.src = rawDataUrl;
+    const img = new Image();
+    img.onload = () => {
+      clearTimeout(timer);
+      const result = { width: img.naturalWidth || 0, height: img.naturalHeight || 0 };
+      URL.revokeObjectURL(objectUrl);
+      resolve(result);
     };
-    reader.readAsDataURL(file);
+    img.onerror = () => {
+      clearTimeout(timer);
+      URL.revokeObjectURL(objectUrl);
+      resolve({ width: 0, height: 0 });
+    };
+    img.src = objectUrl;
   });
 }
 
+function getFileExtension(file: File | Blob): string {
+  if (file instanceof File && file.name.includes('.')) {
+    const ext = file.name.split('.').pop()?.toLowerCase();
+    if (ext && /^[a-z0-9]+$/.test(ext)) return ext;
+  }
+  const mime = (file.type || '').toLowerCase();
+  if (mime === 'image/png') return 'png';
+  if (mime === 'image/webp') return 'webp';
+  if (mime === 'image/gif') return 'gif';
+  if (mime === 'image/avif') return 'avif';
+  return 'jpg';
+}
+
 /**
- * Upload an image file quickly: compresses in-browser, attempts Cloudinary & Supabase
- * in parallel with a 1.5s cap, and returns immediately with the URL or compressed image.
+ * Upload the ORIGINAL image file without any destructive compression or resizing.
+ * Attempts Cloudinary first, then falls back to Supabase Storage (`pcds-media` bucket).
+ * Throws an explicit error if both storage providers fail (never hides failures).
  */
 export async function uploadToCloudinary(
   file: File | Blob,
   folder: string = 'prajwala/general'
 ): Promise<CloudinaryUploadResult> {
-  const compressed = await compressImageToDataUrl(file);
+  if (file.type && !SUPPORTED_IMAGE_TYPES.includes(file.type.toLowerCase())) {
+    throw new Error(
+      `Unsupported image format (${file.type}). Please upload JPG, PNG, WebP, GIF, or AVIF.`
+    );
+  }
+  if (file.size > MAX_IMAGE_SIZE_BYTES) {
+    throw new Error(
+      `Image file is too large (${(file.size / (1024 * 1024)).toFixed(2)} MB). Maximum allowed size is 15 MB.`
+    );
+  }
+
+  const dimensions = await getImageDimensions(file);
+  const ext = getFileExtension(file);
+  let lastError = 'Storage upload failed.';
 
   const tryCloudinary = async (): Promise<CloudinaryUploadResult | null> => {
-    if (cloudinaryUnsignedUnavailable) return null;
     const formData = new FormData();
-    formData.append('file', compressed.blob);
+    formData.append('file', file);
     formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
     formData.append('folder', folder);
 
     const endpoint = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`;
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 1500);
+    const timer = setTimeout(() => controller.abort(), 20000);
     try {
       const response = await fetch(endpoint, {
         method: 'POST',
@@ -121,30 +115,40 @@ export async function uploadToCloudinary(
         return {
           secure_url: data.secure_url,
           public_id: data.public_id,
-          width: data.width,
-          height: data.height,
-          format: data.format,
-          bytes: data.bytes,
+          width: data.width || dimensions.width,
+          height: data.height || dimensions.height,
+          format: data.format || ext,
+          bytes: data.bytes || file.size,
+          storage_provider: 'cloudinary',
         };
       }
-      if (data.error?.message?.includes('whitelisted for unsigned uploads')) {
-        cloudinaryUnsignedUnavailable = true;
+      if (data?.error?.message) {
+        lastError = `Cloudinary: ${data.error.message}`;
       }
-    } catch {
+    } catch (err: any) {
       clearTimeout(timer);
+      if (err?.name === 'AbortError') {
+        lastError = 'Image upload timed out. Please check your internet connection and retry.';
+      } else if (err?.message) {
+        lastError = err.message;
+      }
     }
     return null;
   };
 
   const trySupabase = async (): Promise<CloudinaryUploadResult | null> => {
-    if (supabaseBucketUnavailable) return null;
     try {
-      const filePath = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+      const cleanFolder = folder.replace(/^\/+|\/+$/g, '');
+      const filePath = `${cleanFolder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
       const uploadPromise = supabase.storage
         .from('pcds-media')
-        .upload(filePath, compressed.blob, { contentType: 'image/jpeg', upsert: true });
+        .upload(filePath, file, {
+          contentType: file.type || 'image/jpeg',
+          cacheControl: '31536000',
+          upsert: false,
+        });
       const timeoutPromise = new Promise<{ error: Error }>((resolve) =>
-        setTimeout(() => resolve({ error: new Error('timeout') }), 1500)
+        setTimeout(() => resolve({ error: new Error('Supabase Storage upload timed out.') }), 20000)
       );
       const res: any = await Promise.race([uploadPromise, timeoutPromise]);
       if (!res?.error) {
@@ -153,32 +157,31 @@ export async function uploadToCloudinary(
           return {
             secure_url: pub.publicUrl,
             public_id: filePath,
-            width: compressed.width,
-            height: compressed.height,
-            format: 'jpeg',
+            width: dimensions.width,
+            height: dimensions.height,
+            format: ext,
+            bytes: file.size,
+            storage_provider: 'supabase',
           };
         }
-      } else {
-        supabaseBucketUnavailable = true;
+      } else if (res.error?.message) {
+        lastError = `Storage: ${res.error.message}`;
       }
-    } catch {
-      supabaseBucketUnavailable = true;
+    } catch (err: any) {
+      if (err?.message) lastError = err.message;
     }
     return null;
   };
 
-  const [cloudRes, supaRes] = await Promise.all([tryCloudinary(), trySupabase()]);
+  const cloudRes = await tryCloudinary();
   if (cloudRes) return cloudRes;
+
+  const supaRes = await trySupabase();
   if (supaRes) return supaRes;
 
-  return {
-    secure_url: compressed.dataUrl,
-    public_id: `${folder}/local-${Date.now()}`,
-    width: compressed.width,
-    height: compressed.height,
-    format: 'jpeg',
-    bytes: compressed.dataUrl.length,
-  };
+  throw new Error(
+    `${lastError} Please verify network connectivity and storage configuration.`
+  );
 }
 
 /**

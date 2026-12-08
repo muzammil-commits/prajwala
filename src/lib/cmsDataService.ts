@@ -378,6 +378,8 @@ export const CmsService = {
 
   // 2. MAJOR ACTIVITIES / SERVICES
   async getActivities(): Promise<ActivityItem[]> {
+    const deleted = getLocal<string[]>('deleted_activities', []);
+    let rows = getLocal<ActivityItem[]>('activities', ACTIVITIES);
     if (!isLocalDirty('activities')) {
       try {
         const { data, error } = await supabase
@@ -387,31 +389,41 @@ export const CmsService = {
           .order('display_order', { ascending: true });
 
         if (!error && data && data.length > 0) {
-          const mapped: ActivityItem[] = data.map((d: any) => ({
+          rows = data.map((d: any) => ({
             slug: d.slug,
             title: d.title,
             shortTitle: d.short_title,
             category: d.category,
-            summary: d.summary,
+            summary: d.summary || '',
             fullDescription: d.full_description || [],
             image: d.image,
             galleryImages: d.gallery_images || [],
             highlights: d.highlights || [],
             metrics: d.metrics || [],
           }));
-          const missing = ACTIVITIES.filter((a) => !mapped.some((m) => m.slug === a.slug));
-          const merged = [...mapped, ...missing];
-          setLocal('activities', merged);
-          return merged;
         }
       } catch {}
     }
-    const localActs = getLocal<ActivityItem[]>('activities', ACTIVITIES);
-    const missing = ACTIVITIES.filter((a) => !localActs.some((m) => m.slug === a.slug));
-    return missing.length > 0 ? [...localActs, ...missing] : localActs;
+
+    const merged: ActivityItem[] = [];
+    for (const def of ACTIVITIES) {
+      if (deleted.includes(def.slug)) continue;
+      const override = rows.find((r) => r.slug === def.slug);
+      merged.push(override ? { ...def, ...override } : def);
+    }
+    for (const r of rows) {
+      if (!deleted.includes(r.slug) && !merged.some((m) => m.slug === r.slug)) {
+        merged.push(r);
+      }
+    }
+    try {
+      localStorage.setItem(STORAGE_PREFIX + 'activities', JSON.stringify(merged));
+    } catch {}
+    return merged;
   },
 
   async saveActivity(activity: ActivityItem): Promise<ActivityItem> {
+    const defaultIdx = ACTIVITIES.findIndex((a) => a.slug === activity.slug);
     const dbPayload = {
       id: activity.slug,
       slug: activity.slug,
@@ -421,40 +433,60 @@ export const CmsService = {
       summary: activity.summary,
       full_description: activity.fullDescription,
       image: activity.image,
-      gallery_images: activity.galleryImages,
-      highlights: activity.highlights,
-      metrics: activity.metrics,
+      gallery_images: activity.galleryImages || [],
+      highlights: activity.highlights || [],
+      metrics: activity.metrics || [],
+      display_order: defaultIdx >= 0 ? defaultIdx + 1 : 99,
       is_active: true,
       updated_at: new Date().toISOString(),
     };
 
-    const existing = await this.getActivities();
-    try {
-      const { error } = await supabase.from('activities').upsert(dbPayload);
-      if (error) markLocalDirty('activities');
-      else clearLocalDirty('activities');
-    } catch {
-      markLocalDirty('activities');
+    const { error } = await Promise.race([
+      supabase.from('activities').upsert(dbPayload).select().single(),
+      new Promise<{ error: Error }>((resolve) =>
+        setTimeout(
+          () => resolve({ error: new Error('Database request timed out. Please check your connection and retry.') }),
+          8000
+        )
+      ),
+    ]);
+
+    if (error) {
+      throw new Error(error.message || 'Failed to save activity to Supabase database.');
     }
 
-    const updated = existing.some((a) => a.slug === activity.slug)
-      ? existing.map((a) => (a.slug === activity.slug ? activity : a))
-      : [...existing, activity];
+    clearLocalDirty('activities');
+    const deleted = getLocal<string[]>('deleted_activities', []).filter((s) => s !== activity.slug);
+    setLocal('deleted_activities', deleted);
+
+    const localRows = getLocal<ActivityItem[]>('activities', ACTIVITIES);
+    const updated = localRows.some((a) => a.slug === activity.slug)
+      ? localRows.map((a) => (a.slug === activity.slug ? activity : a))
+      : [...localRows, activity];
     setLocal('activities', updated);
     return activity;
   },
 
   async deleteActivity(slug: string): Promise<boolean> {
-    const existing = await this.getActivities();
-    try {
-      const { error } = await supabase.from('activities').delete().eq('slug', slug);
-      if (error) markLocalDirty('activities');
-      else clearLocalDirty('activities');
-    } catch {
-      markLocalDirty('activities');
+    const { error } = await Promise.race([
+      supabase.from('activities').delete().eq('slug', slug),
+      new Promise<{ error: Error }>((resolve) =>
+        setTimeout(
+          () => resolve({ error: new Error('Database delete timed out. Please retry.') }),
+          8000
+        )
+      ),
+    ]);
+
+    if (error) {
+      throw new Error(error.message || 'Failed to delete activity from Supabase database.');
     }
-    const updated = existing.filter((a) => a.slug !== slug);
-    setLocal('activities', updated);
+
+    clearLocalDirty('activities');
+    const deleted = Array.from(new Set([...getLocal<string[]>('deleted_activities', []), slug]));
+    setLocal('deleted_activities', deleted);
+    const localRows = getLocal<ActivityItem[]>('activities', ACTIVITIES);
+    setLocal('activities', localRows.filter((a) => a.slug !== slug));
     return true;
   },
 

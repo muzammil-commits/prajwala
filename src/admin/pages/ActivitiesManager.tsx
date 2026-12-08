@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { CmsService } from '../../lib/cmsDataService';
 import { ACTIVITIES, ActivityItem } from '../../data/pcdsData';
-import { uploadToCloudinary } from '../../lib/cloudinary';
+import { uploadToCloudinary, SUPPORTED_IMAGE_TYPES, MAX_IMAGE_SIZE_BYTES } from '../../lib/cloudinary';
 
 export const ActivitiesManager: React.FC = () => {
   const [activities, setActivities] = useState<ActivityItem[]>(ACTIVITIES);
@@ -24,6 +24,9 @@ export const ActivitiesManager: React.FC = () => {
   const [editingItem, setEditingItem] = useState<ActivityItem | null>(null);
   const [isNew, setIsNew] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [uploadStatus, setUploadStatus] = useState<string | null>(null);
+  const [imageMeta, setImageMeta] = useState<{ width?: number; height?: number; bytes?: number } | null>(null);
   const [saveSuccess, setSaveSuccess] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -68,6 +71,8 @@ export const ActivitiesManager: React.FC = () => {
     setFormHighlights([...(act.highlights || [])]);
     setFormMetrics([...(act.metrics || [])]);
     setFormDesc((act.fullDescription || []).join('\n\n'));
+    setImageMeta(null);
+    setUploadStatus(null);
     setSaveSuccess(null);
     setErrorMsg(null);
   };
@@ -90,14 +95,33 @@ export const ActivitiesManager: React.FC = () => {
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
+
+    if (file.type && !SUPPORTED_IMAGE_TYPES.includes(file.type.toLowerCase())) {
+      setErrorMsg(`Unsupported format (${file.type}). Please select JPG, PNG, WebP, GIF, or AVIF.`);
+      return;
+    }
+    if (file.size > MAX_IMAGE_SIZE_BYTES) {
+      setErrorMsg(`File is too large (${(file.size / (1024 * 1024)).toFixed(2)} MB). Max allowed is 15 MB.`);
+      return;
+    }
+
     setUploading(true);
     setErrorMsg(null);
+    setUploadStatus(`Uploading original image (${(file.size / 1024).toFixed(0)} KB)...`);
     try {
       const res = await uploadToCloudinary(file, 'activities');
       setFormImage(res.secure_url);
+      setImageMeta({
+        width: res.width,
+        height: res.height,
+        bytes: res.bytes || file.size,
+      });
+      setUploadStatus('Original-quality image uploaded! Click "Save Activity" to publish.');
     } catch (err: any) {
-      setErrorMsg(err.message || 'Image upload failed. You can paste a direct image URL.');
+      setUploadStatus(null);
+      setErrorMsg(err.message || 'Image upload failed. Previous image was preserved.');
     } finally {
       setUploading(false);
     }
@@ -105,10 +129,21 @@ export const ActivitiesManager: React.FC = () => {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (saving || uploading) return;
     if (!formSlug.trim() || !formTitle.trim()) {
       setErrorMsg('Please enter a valid title and slug identifier.');
       return;
     }
+
+    const nextImage = formImage.trim() || '/assets/logo/pcds-logo.png';
+    const prevImage = editingItem?.image;
+    const prevGallery = editingItem?.galleryImages || [];
+    const updatedGallery =
+      prevImage && prevImage !== nextImage
+        ? [nextImage, ...prevGallery.filter((img) => img !== prevImage && img !== nextImage)]
+        : prevGallery.length > 0
+        ? prevGallery
+        : [nextImage];
 
     const itemToSave: ActivityItem = {
       slug: formSlug.trim().toLowerCase().replace(/[^a-z0-9-]/g, '-'),
@@ -116,26 +151,30 @@ export const ActivitiesManager: React.FC = () => {
       shortTitle: formShortTitle.trim() || formTitle.trim(),
       category: formCategory.trim() || 'Community Welfare',
       summary: formSummary.trim(),
-      image: formImage.trim() || '/assets/logo/pcds-logo.png',
+      image: nextImage,
       fullDescription: formDesc
         .split('\n\n')
         .map((p) => p.trim())
         .filter(Boolean),
       highlights: formHighlights,
       metrics: formMetrics,
-      galleryImages: editingItem?.galleryImages || [],
+      galleryImages: updatedGallery,
     };
 
+    setSaving(true);
+    setErrorMsg(null);
     try {
       await CmsService.saveActivity(itemToSave);
-      setSaveSuccess(`Activity "${itemToSave.shortTitle}" saved successfully!`);
+      setSaveSuccess(`Activity "${itemToSave.shortTitle}" saved & synced to Main Website!`);
       await loadActivities();
       setTimeout(() => {
         setEditingItem(null);
         setSaveSuccess(null);
-      }, 900);
+      }, 700);
     } catch (err: any) {
-      setErrorMsg(err.message || 'Failed to save activity.');
+      setErrorMsg(err.message || 'Failed to save activity to database.');
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -376,13 +415,39 @@ export const ActivitiesManager: React.FC = () => {
                     />
                   </label>
                 </div>
+                {uploadStatus && (
+                  <p className="mt-1.5 text-[11px] font-semibold text-[#078B3B]">
+                    {uploadStatus}
+                  </p>
+                )}
                 {formImage && (
-                  <div className="mt-2 h-24 w-40 rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
-                    <img
-                      src={formImage}
-                      alt="Cover preview"
-                      className="w-full h-full object-cover"
-                    />
+                  <div className="mt-2 flex items-center gap-3">
+                    <div className="h-24 w-40 rounded-xl overflow-hidden border border-slate-200 bg-slate-50 shrink-0">
+                      <img
+                        src={formImage}
+                        alt="Cover preview"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    {imageMeta && (
+                      <div className="text-[11px] text-slate-600 space-y-0.5">
+                        {imageMeta.width && imageMeta.height ? (
+                          <div>
+                            Resolution: <span className="font-bold text-[#082F70]">{imageMeta.width} × {imageMeta.height} px</span>
+                          </div>
+                        ) : null}
+                        {imageMeta.bytes ? (
+                          <div>
+                            Original Size:{' '}
+                            <span className="font-bold text-[#082F70]">
+                              {imageMeta.bytes >= 1024 * 1024
+                                ? `${(imageMeta.bytes / (1024 * 1024)).toFixed(2)} MB`
+                                : `${Math.round(imageMeta.bytes / 1024)} KB`}
+                            </span>
+                          </div>
+                        ) : null}
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -530,10 +595,11 @@ export const ActivitiesManager: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#078B3B] hover:bg-[#067331] text-white text-xs font-extrabold shadow-md cursor-pointer"
+                  disabled={saving || uploading}
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#078B3B] hover:bg-[#067331] text-white text-xs font-extrabold shadow-md cursor-pointer disabled:opacity-60"
                 >
                   <Save className="w-4 h-4" />
-                  <span>Save Activity</span>
+                  <span>{uploading ? 'Uploading Image...' : saving ? 'Saving...' : 'Save Activity'}</span>
                 </button>
               </div>
             </form>

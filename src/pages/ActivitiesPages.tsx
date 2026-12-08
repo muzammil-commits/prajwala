@@ -23,11 +23,22 @@ export const MajorActivitiesPage: React.FC = () => {
   const [previewData, setPreviewData] = useState<PreviewModalData | null>(null);
 
   useEffect(() => {
-    CmsService.getActivities()
-      .then((acts) => {
-        if (acts.length > 0) setActivities(acts);
-      })
-      .catch(() => {});
+    const load = () => {
+      CmsService.getActivities()
+        .then((acts) => {
+          if (acts.length > 0) setActivities(acts);
+        })
+        .catch(() => {});
+    };
+    load();
+    const unsub = CmsService.subscribeToCmsChanges(load);
+    window.addEventListener('pcds-cms-updated', load);
+    window.addEventListener('storage', load);
+    return () => {
+      unsub();
+      window.removeEventListener('pcds-cms-updated', load);
+      window.removeEventListener('storage', load);
+    };
   }, []);
 
   return (
@@ -132,9 +143,11 @@ export const ActivityDetailPage: React.FC = () => {
       CmsService.getAdvisoryTeam().then((t) => t.length > 0 && setAdvisoryTeam(t)).catch(() => {});
     };
     load();
+    const unsub = CmsService.subscribeToCmsChanges(load);
     window.addEventListener('pcds-cms-updated', load);
     window.addEventListener('storage', load);
     return () => {
+      unsub();
       window.removeEventListener('pcds-cms-updated', load);
       window.removeEventListener('storage', load);
     };
@@ -216,7 +229,7 @@ export const ActivityDetailPage: React.FC = () => {
                   className="block w-full rounded-2xl overflow-hidden bg-white shadow-md border border-slate-100 cursor-pointer"
                 >
                   <img
-                    src="/assets/activities/sparsha-banner.png"
+                    src={activity.image || '/assets/pcds-real/sparsha-banner.png'}
                     alt={activity.title}
                     className="w-full h-auto object-contain"
                   />
@@ -316,7 +329,7 @@ export const ActivityDetailPage: React.FC = () => {
                   className="block w-full rounded-3xl overflow-hidden shadow-xl border-2 border-[#078B3B]/20 bg-white cursor-pointer hover:shadow-2xl transition-shadow"
                 >
                   <img
-                    src="/assets/activities/sparsha-telugu-poster.png"
+                    src={activity.galleryImages?.[1] || '/assets/pcds-real/sparsha-telugu-poster.png'}
                     alt="Sparsha Counselling Centre Telugu Information Poster"
                     className="w-full h-auto object-contain"
                   />
