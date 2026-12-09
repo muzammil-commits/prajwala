@@ -17,8 +17,8 @@ import { CmsService, HeroSlideRecord, INITIAL_HERO_SLIDES } from '../../lib/cmsD
 import { uploadMediaFile } from '../../lib/mediaUpload';
 
 export const HeroSliderManager: React.FC = () => {
-  const [slides, setSlides] = useState<HeroSlideRecord[]>(INITIAL_HERO_SLIDES);
-  const [loading, setLoading] = useState(false);
+  const [slides, setSlides] = useState<HeroSlideRecord[]>([]);
+  const [loading, setLoading] = useState(true);
   const [editingSlide, setEditingSlide] = useState<Partial<HeroSlideRecord> | null>(null);
   const [uploadingDesktop, setUploadingDesktop] = useState(false);
   const [uploadingMobile, setUploadingMobile] = useState(false);

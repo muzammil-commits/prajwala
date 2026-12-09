@@ -22,12 +22,12 @@ import { CmsService } from '../../lib/cmsDataService';
 
 export const DashboardOverview: React.FC = () => {
   const [stats, setStats] = useState({
-    slidesCount: 3,
-    activitiesCount: 12,
-    galleryCount: 24,
-    teamCount: 15,
+    slidesCount: 0,
+    activitiesCount: 0,
+    galleryCount: 0,
+    teamCount: 0,
     submissionsCount: 0,
-    metricsCount: 13,
+    metricsCount: 0,
   });
   const [dbStatus, setDbStatus] = useState<{
     connected: boolean;

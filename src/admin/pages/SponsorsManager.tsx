@@ -16,8 +16,8 @@ import { CmsService, INITIAL_SPONSORS, SponsorRecord } from '../../lib/cmsDataSe
 import { uploadMediaFile } from '../../lib/mediaUpload';
 
 export const SponsorsManager: React.FC = () => {
-  const [sponsors, setSponsors] = useState<SponsorRecord[]>(INITIAL_SPONSORS);
-  const [loading, setLoading] = useState(false);
+  const [sponsors, setSponsors] = useState<SponsorRecord[]>([]);
+  const [loading, setLoading] = useState(true);
   const [editingItem, setEditingItem] = useState<SponsorRecord | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<SponsorRecord | null>(null);
   const [uploading, setUploading] = useState(false);

@@ -22,8 +22,8 @@ import { IMPACT_METRICS, ImpactMetric } from '../../data/pcdsData';
 const ICON_OPTIONS = ['Users', 'Award', 'Heart', 'Shield', 'Activity', 'Trees', 'TrendingUp'];
 
 export const ImpactStatsManager: React.FC = () => {
-  const [metrics, setMetrics] = useState<ImpactMetric[]>(IMPACT_METRICS);
-  const [loading, setLoading] = useState(false);
+  const [metrics, setMetrics] = useState<ImpactMetric[]>([]);
+  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [restoring, setRestoring] = useState(false);
   const [editingItem, setEditingItem] = useState<ImpactMetric | null>(null);

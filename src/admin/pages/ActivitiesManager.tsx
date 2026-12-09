@@ -19,8 +19,8 @@ import { ACTIVITIES, ActivityItem } from '../../data/pcdsData';
 import { uploadMediaFile, SUPPORTED_IMAGE_TYPES, MAX_IMAGE_SIZE_BYTES } from '../../lib/mediaUpload';
 
 export const ActivitiesManager: React.FC = () => {
-  const [activities, setActivities] = useState<ActivityItem[]>(ACTIVITIES);
-  const [loading, setLoading] = useState(false);
+  const [activities, setActivities] = useState<ActivityItem[]>([]);
+  const [loading, setLoading] = useState(true);
   const [editingItem, setEditingItem] = useState<ActivityItem | null>(null);
   const [isNew, setIsNew] = useState(false);
   const [uploading, setUploading] = useState(false);
