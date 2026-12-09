@@ -637,34 +637,247 @@ app.delete('/api/cms/activities/:slug', requireAdmin, async (req, res) => {
 });
 
 // -------------------------------------------------------------
-// GALLERY ITEMS CRUD
+// GALLERY ITEMS CRUD (MySQL + Prisma Single Source of Truth)
 // -------------------------------------------------------------
+function formatGalleryRow(r: {
+  id: string;
+  title: string;
+  category: string;
+  image: string;
+  caption: string;
+  fileName: string | null;
+  mimeType: string | null;
+  fileSize: number | null;
+  updatedAt: Date;
+}) {
+  const version = r.updatedAt.getTime();
+  const baseImage = r.image || `/api/gallery/photo/${r.id}`;
+  const versionedUrl =
+    (baseImage.startsWith('/api/gallery/photo/') || baseImage.startsWith('/api/media/')) &&
+    !baseImage.includes('?v=')
+      ? `${baseImage}?v=${version}`
+      : baseImage;
+  return {
+    id: r.id,
+    title: r.title,
+    category: r.category,
+    image: versionedUrl,
+    photoUrl: versionedUrl,
+    caption: r.caption,
+    description: r.caption,
+    fileName: r.fileName || undefined,
+    mimeType: r.mimeType || undefined,
+    fileSize: r.fileSize || undefined,
+    updatedAt: r.updatedAt.toISOString(),
+  };
+}
+
+app.get('/api/gallery/photo/:id', noCache, async (req, res) => {
+  try {
+    const id = String(req.params.id);
+    const record = await prisma.galleryItem.findUnique({
+      where: { id },
+      select: {
+        photoData: true,
+        mimeType: true,
+        fileName: true,
+      },
+    });
+
+    if (!record || !record.photoData) {
+      res.status(404).json({ error: 'Photo not found' });
+      return;
+    }
+
+    const rawBytes = Buffer.from(record.photoData);
+    res.setHeader('Content-Type', record.mimeType || 'image/jpeg');
+    res.setHeader('Content-Length', String(rawBytes.length));
+    res.setHeader(
+      'Content-Disposition',
+      `inline; filename="${(record.fileName || `${id}.jpg`).replace(/"/g, '')}"`
+    );
+    res.send(rawBytes);
+  } catch {
+    res.status(500).json({ error: 'Failed to load photo' });
+  }
+});
+
+app.get('/api/gallery', noCache, async (_req, res) => {
+  try {
+    const rows = await prisma.galleryItem.findMany({
+      where: { isActive: true },
+      orderBy: [{ displayOrder: 'asc' }, { createdAt: 'desc' }],
+      select: {
+        id: true,
+        title: true,
+        category: true,
+        image: true,
+        caption: true,
+        fileName: true,
+        mimeType: true,
+        fileSize: true,
+        updatedAt: true,
+      },
+    });
+    const items = rows.map(formatGalleryRow);
+    res.json({ totalCount: items.length, items });
+  } catch (err: any) {
+    res.status(500).json({ error: err?.message || 'Failed to load gallery items.' });
+  }
+});
+
+app.post('/api/gallery', requireAdmin, upload.single('photo'), async (req, res) => {
+  try {
+    const title = String(req.body?.title || '').trim();
+    const caption = String(req.body?.description ?? req.body?.caption ?? '').trim();
+    const category = String(req.body?.category || 'Old Age Home').trim();
+    const directUrl = String(req.body?.image || '').trim();
+    const file = req.file;
+
+    if (!title || (!file && !directUrl)) {
+      res.status(400).json({ error: 'Title and original photo file (or URL) are required.' });
+      return;
+    }
+
+    if (file && !SUPPORTED_MIME_TYPES.has(file.mimetype.toLowerCase())) {
+      res.status(400).json({ error: `Unsupported image format (${file.mimetype}).` });
+      return;
+    }
+
+    const id = `gallery-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`;
+    const photoUrl = file ? `/api/gallery/photo/${id}` : directUrl;
+
+    const created = await prisma.galleryItem.create({
+      data: {
+        id,
+        title,
+        category,
+        image: photoUrl,
+        caption,
+        fileName: file ? file.originalname : null,
+        mimeType: file ? file.mimetype : null,
+        fileSize: file ? file.buffer.length : null,
+        photoData: file ? file.buffer : null,
+        displayOrder: 0,
+        isActive: true,
+      },
+      select: {
+        id: true,
+        title: true,
+        category: true,
+        image: true,
+        caption: true,
+        fileName: true,
+        mimeType: true,
+        fileSize: true,
+        updatedAt: true,
+      },
+    });
+
+    res.status(201).json({ item: formatGalleryRow(created) });
+  } catch (err: any) {
+    res.status(500).json({ error: err?.message || 'Failed to save gallery photo to MySQL.' });
+  }
+});
+
+app.patch('/api/gallery/:id', requireAdmin, upload.single('photo'), async (req, res) => {
+  try {
+    const id = String(req.params.id);
+    const existing = await prisma.galleryItem.findUnique({ where: { id } });
+    if (!existing) {
+      res.status(404).json({ error: 'Gallery item not found.' });
+      return;
+    }
+
+    const title = req.body?.title;
+    const caption = req.body?.description ?? req.body?.caption;
+    const category = req.body?.category;
+    const directUrl = req.body?.image;
+    const file = req.file;
+
+    if (file && !SUPPORTED_MIME_TYPES.has(file.mimetype.toLowerCase())) {
+      res.status(400).json({ error: `Unsupported image format (${file.mimetype}).` });
+      return;
+    }
+
+    const dataToUpdate: {
+      title?: string;
+      caption?: string;
+      category?: string;
+      image?: string;
+      fileName?: string;
+      mimeType?: string;
+      fileSize?: number;
+      photoData?: Buffer;
+      isActive: boolean;
+    } = { isActive: true };
+
+    if (typeof title === 'string' && title.trim()) dataToUpdate.title = title.trim();
+    if (typeof caption === 'string') dataToUpdate.caption = caption.trim();
+    if (typeof category === 'string' && category.trim()) dataToUpdate.category = category.trim();
+
+    if (file && file.buffer.length > 0) {
+      dataToUpdate.image = `/api/gallery/photo/${id}`;
+      dataToUpdate.fileName = file.originalname;
+      dataToUpdate.mimeType = file.mimetype;
+      dataToUpdate.fileSize = file.buffer.length;
+      dataToUpdate.photoData = file.buffer;
+    } else if (typeof directUrl === 'string' && directUrl.trim()) {
+      dataToUpdate.image = directUrl.trim();
+    }
+
+    const updated = await prisma.galleryItem.update({
+      where: { id },
+      data: dataToUpdate,
+      select: {
+        id: true,
+        title: true,
+        category: true,
+        image: true,
+        caption: true,
+        fileName: true,
+        mimeType: true,
+        fileSize: true,
+        updatedAt: true,
+      },
+    });
+
+    res.json({ item: formatGalleryRow(updated) });
+  } catch (err: any) {
+    res.status(500).json({ error: err?.message || 'Failed to update gallery item.' });
+  }
+});
+
+app.delete('/api/gallery/:id', requireAdmin, async (req, res) => {
+  try {
+    await prisma.galleryItem.update({
+      where: { id: String(req.params.id) },
+      data: { isActive: false },
+    });
+    res.json({ ok: true });
+  } catch (err: any) {
+    res.status(500).json({ error: err?.message || 'Failed to delete gallery item.' });
+  }
+});
+
 app.get('/api/cms/gallery', noCache, async (_req, res) => {
   try {
     const rows = await prisma.galleryItem.findMany({
       where: { isActive: true },
       orderBy: [{ displayOrder: 'asc' }, { createdAt: 'desc' }],
+      select: {
+        id: true,
+        title: true,
+        category: true,
+        image: true,
+        caption: true,
+        fileName: true,
+        mimeType: true,
+        fileSize: true,
+        updatedAt: true,
+      },
     });
-    if (rows.length === 0) {
-      res.json(GALLERY_ITEMS);
-      return;
-    }
-    res.json(
-      rows.map((r) => {
-        const version = r.updatedAt.getTime();
-        const image =
-          r.image.startsWith('/api/media/') && !r.image.includes('?v=')
-            ? `${r.image}?v=${version}`
-            : r.image;
-        return {
-          id: r.id,
-          title: r.title,
-          category: r.category,
-          image,
-          caption: r.caption,
-        };
-      })
-    );
+    res.json(rows.map(formatGalleryRow));
   } catch (err: any) {
     res.status(500).json({ error: err?.message || 'Failed to load gallery items.' });
   }

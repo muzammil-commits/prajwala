@@ -185,7 +185,7 @@ export const HomePage: React.FC = () => {
   const [heroSlides, setHeroSlides] = useState(HERO_SLIDES);
   const [activities, setActivities] = useState(ACTIVITIES);
   const [impactMetrics, setImpactMetrics] = useState(IMPACT_METRICS);
-  const [galleryItems, setGalleryItems] = useState(GALLERY_ITEMS);
+  const [galleryItems, setGalleryItems] = useState<typeof GALLERY_ITEMS>([]);
   const [slideIndex, setSlideIndex] = useState(0);
   const [isSliderHovered, setIsSliderHovered] = useState(false);
   const [donateOpen, setDonateOpen] = useState(false);

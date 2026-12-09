@@ -67,6 +67,10 @@ model GalleryItem {
   category     String
   image        String   @db.Text
   caption      String   @db.Text
+  fileName     String?
+  mimeType     String?
+  fileSize     Int?
+  photoData    Bytes?   @db.LongBlob
   displayOrder Int      @default(0)
   isActive     Boolean  @default(true)
   createdAt    DateTime @default(now())
@@ -74,6 +78,7 @@ model GalleryItem {
 
   @@index([isActive, displayOrder])
   @@index([category])
+  @@index([updatedAt])
 }
 
 model GoverningBodyMember {

@@ -176,13 +176,68 @@ export const CmsService = {
     return true;
   },
 
-  // 3. GALLERY ITEMS
+  // 3. GALLERY ITEMS (MySQL + Prisma Single Source of Truth — zero mock fallback)
+  async getGalleryData(): Promise<{ totalCount: number; items: GalleryItem[] }> {
+    const res = await fetch('/api/gallery', {
+      cache: 'no-store',
+      headers: {
+        ...getAdminAuthHeaders(),
+      },
+      credentials: 'include',
+    });
+    if (!res.ok) {
+      throw new Error(`Failed to fetch gallery from MySQL (${res.status})`);
+    }
+    const data = (await res.json()) as { totalCount: number; items: GalleryItem[] };
+    return {
+      totalCount: typeof data.totalCount === 'number' ? data.totalCount : data.items.length,
+      items: Array.isArray(data.items) ? data.items : [],
+    };
+  },
+
   async getGalleryItems(): Promise<GalleryItem[]> {
-    return apiGet<GalleryItem[]>('/api/cms/gallery', GALLERY_ITEMS);
+    const { items } = await this.getGalleryData();
+    return items;
   },
 
   async syncLocalGalleryToCloud(): Promise<number> {
     return 0;
+  },
+
+  async createGalleryWithFile(formData: FormData): Promise<GalleryItem> {
+    const res = await fetch('/api/gallery', {
+      method: 'POST',
+      headers: {
+        ...getAdminAuthHeaders(),
+      },
+      credentials: 'include',
+      cache: 'no-store',
+      body: formData,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data?.item) {
+      throw new Error(data?.error || `Failed to upload & save photo (${res.status})`);
+    }
+    emitCmsUpdated('gallery_items');
+    return data.item as GalleryItem;
+  },
+
+  async updateGalleryWithFile(id: string, formData: FormData): Promise<GalleryItem> {
+    const res = await fetch('/api/gallery/' + encodeURIComponent(id), {
+      method: 'PATCH',
+      headers: {
+        ...getAdminAuthHeaders(),
+      },
+      credentials: 'include',
+      cache: 'no-store',
+      body: formData,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data?.item) {
+      throw new Error(data?.error || `Failed to update gallery item (${res.status})`);
+    }
+    emitCmsUpdated('gallery_items');
+    return data.item as GalleryItem;
   },
 
   async saveGalleryItem(item: GalleryItem): Promise<GalleryItem> {
@@ -192,7 +247,7 @@ export const CmsService = {
   },
 
   async deleteGalleryItem(id: string): Promise<boolean> {
-    await apiMutate('/api/cms/gallery/' + encodeURIComponent(id), 'DELETE');
+    await apiMutate('/api/gallery/' + encodeURIComponent(id), 'DELETE');
     emitCmsUpdated('gallery_items');
     return true;
   },

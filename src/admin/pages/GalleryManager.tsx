@@ -13,17 +13,19 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { CmsService } from '../../lib/cmsDataService';
-import { GALLERY_CATEGORIES, GALLERY_ITEMS, GalleryItem } from '../../data/pcdsData';
-import { uploadMediaFile, SUPPORTED_IMAGE_TYPES, MAX_IMAGE_SIZE_BYTES } from '../../lib/mediaUpload';
+import { GALLERY_CATEGORIES, GalleryItem } from '../../data/pcdsData';
+import { getImageDimensions, SUPPORTED_IMAGE_TYPES, MAX_IMAGE_SIZE_BYTES } from '../../lib/mediaUpload';
 
 export const GalleryManager: React.FC = () => {
   const [items, setItems] = useState<GalleryItem[]>([]);
+  const [totalCount, setTotalCount] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [editingItem, setEditingItem] = useState<GalleryItem | null>(null);
   const [isNew, setIsNew] = useState(false);
-  const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [previewObjectUrl, setPreviewObjectUrl] = useState<string | null>(null);
   const [uploadStatus, setUploadStatus] = useState<string | null>(null);
   const [imageMeta, setImageMeta] = useState<{ width?: number; height?: number; bytes?: number } | null>(null);
   const [saveSuccess, setSaveSuccess] = useState<string | null>(null);
@@ -36,23 +38,39 @@ export const GalleryManager: React.FC = () => {
   const [formCaption, setFormCaption] = useState('');
 
   useEffect(() => {
-    CmsService.syncLocalGalleryToCloud()
-      .catch(() => 0)
-      .finally(() => loadGallery());
+    loadGallery();
   }, []);
 
   const loadGallery = async () => {
     try {
-      const data = await CmsService.getGalleryItems();
-      setItems(data);
-    } catch (err) {
-      console.error(err);
+      const data = await CmsService.getGalleryData();
+      setItems(data.items);
+      setTotalCount(data.totalCount);
+    } catch (err: any) {
+      setErrorMsg(err?.message || 'Failed to load gallery from MySQL.');
     } finally {
       setLoading(false);
     }
   };
 
+  const closeModal = () => {
+    if (previewObjectUrl) {
+      URL.revokeObjectURL(previewObjectUrl);
+    }
+    setPreviewObjectUrl(null);
+    setSelectedFile(null);
+    setEditingItem(null);
+    setSaveSuccess(null);
+    setErrorMsg(null);
+    setUploadStatus(null);
+  };
+
   const handleOpenEdit = (item: GalleryItem, isCreating = false) => {
+    if (previewObjectUrl) {
+      URL.revokeObjectURL(previewObjectUrl);
+    }
+    setPreviewObjectUrl(null);
+    setSelectedFile(null);
     setIsNew(isCreating);
     setEditingItem(item);
     setFormTitle(item.title);
@@ -86,58 +104,76 @@ export const GalleryManager: React.FC = () => {
       return;
     }
     if (file.size > MAX_IMAGE_SIZE_BYTES) {
-      setErrorMsg(`File is too large (${(file.size / (1024 * 1024)).toFixed(2)} MB). Max allowed is 15 MB.`);
+      setErrorMsg(`File is too large (${(file.size / (1024 * 1024)).toFixed(2)} MB). Max allowed is 20 MB.`);
       return;
     }
 
-    setUploading(true);
-    setErrorMsg(null);
-    setUploadStatus(`Uploading original image (${(file.size / 1024).toFixed(0)} KB)...`);
-    try {
-      const res = await uploadMediaFile(file, 'gallery');
-      setFormImage(res.secure_url);
-      setImageMeta({
-        width: res.width,
-        height: res.height,
-        bytes: res.bytes || file.size,
-      });
-      setUploadStatus('Original-quality image uploaded! Click "Save to Gallery" to publish.');
-    } catch (err: any) {
-      setUploadStatus(null);
-      setErrorMsg(err.message || 'Image upload failed. You can paste a direct URL.');
-    } finally {
-      setUploading(false);
+    if (previewObjectUrl) {
+      URL.revokeObjectURL(previewObjectUrl);
     }
+    const objUrl = URL.createObjectURL(file);
+    setPreviewObjectUrl(objUrl);
+    setSelectedFile(file);
+    setErrorMsg(null);
+
+    const dims = await getImageDimensions(file);
+    setImageMeta({
+      width: dims.width,
+      height: dims.height,
+      bytes: file.size,
+    });
+    setUploadStatus(
+      `Original file ready (${(file.size / 1024).toFixed(0)} KB${
+        dims.width && dims.height ? ` • ${dims.width}×${dims.height}px` : ''
+      }) — click "${isNew ? 'Save to Gallery' : 'Update & Sync'}" to store untouched bytes in MySQL.`
+    );
   };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (saving || uploading) return;
-    if (!formTitle.trim() || !formImage.trim()) {
-      setErrorMsg('Title and Image URL are required.');
+    if (saving) return;
+    if (!formTitle.trim()) {
+      setErrorMsg('Photo Title is required.');
       return;
     }
-
-    const payload: GalleryItem = {
-      id: editingItem?.id || `gallery-${Date.now()}`,
-      title: formTitle.trim(),
-      category: formCategory,
-      image: formImage.trim(),
-      caption: formCaption.trim(),
-    };
+    if (isNew && !selectedFile && !formImage.trim()) {
+      setErrorMsg('Please select a photo file or enter a direct URL.');
+      return;
+    }
 
     setSaving(true);
     setErrorMsg(null);
     try {
-      await CmsService.saveGalleryItem(payload);
-      setSaveSuccess('Gallery item saved & synced to live website!');
-      await loadGallery();
+      const formData = new FormData();
+      formData.append('title', formTitle.trim());
+      formData.append('description', formCaption.trim());
+      formData.append('category', formCategory);
+      if (selectedFile) {
+        formData.append('photo', selectedFile, selectedFile.name);
+      } else if (formImage.trim()) {
+        formData.append('image', formImage.trim());
+      }
+
+      const savedItem = isNew
+        ? await CmsService.createGalleryWithFile(formData)
+        : await CmsService.updateGalleryWithFile(editingItem!.id, formData);
+
+      setItems((prev) => {
+        const exists = prev.some((row) => row.id === savedItem.id);
+        return exists
+          ? prev.map((row) => (row.id === savedItem.id ? savedItem : row))
+          : [savedItem, ...prev];
+      });
+      if (isNew) {
+        setTotalCount((prev) => (prev !== null ? prev + 1 : items.length + 1));
+      }
+
+      setSaveSuccess('Saved to MySQL & synced with live website!');
       setTimeout(() => {
-        setEditingItem(null);
-        setSaveSuccess(null);
-      }, 650);
+        closeModal();
+      }, 450);
     } catch (err: any) {
-      setErrorMsg(err.message || 'Failed to save item.');
+      setErrorMsg(err.message || 'Failed to save item to MySQL.');
     } finally {
       setSaving(false);
     }
@@ -147,7 +183,8 @@ export const GalleryManager: React.FC = () => {
     if (!window.confirm(`Delete photo "${title}" from gallery?`)) return;
     try {
       await CmsService.deleteGalleryItem(id);
-      await loadGallery();
+      setItems((prev) => prev.filter((row) => row.id !== id));
+      setTotalCount((prev) => (prev !== null ? Math.max(0, prev - 1) : null));
     } catch (err: any) {
       alert('Delete failed: ' + err.message);
     }
@@ -172,7 +209,7 @@ export const GalleryManager: React.FC = () => {
             <span>Visual Archives & Field Impact</span>
           </div>
           <h1 className="text-2xl font-black text-[#082F70]">
-            Photo Gallery Management ({loading ? '...' : items.length})
+            Photo Gallery Management ({loading ? '...' : totalCount ?? items.length})
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
             Upload and organize photographs of events, elder care, medical camps, tree plantations, and community support.
@@ -231,7 +268,9 @@ export const GalleryManager: React.FC = () => {
                 <img
                   src={item.image}
                   alt={item.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  loading="eager"
+                  decoding="sync"
+                  className="w-full h-full object-contain bg-slate-50 group-hover:scale-105 transition-transform duration-300"
                   onError={(e) => {
                     (e.currentTarget as HTMLImageElement).src = '/assets/logo/pcds-logo.png';
                   }}
@@ -290,7 +329,7 @@ export const GalleryManager: React.FC = () => {
               </div>
               <button
                 type="button"
-                onClick={() => setEditingItem(null)}
+                onClick={closeModal}
                 className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white cursor-pointer"
               >
                 <X className="w-5 h-5" />
@@ -361,12 +400,12 @@ export const GalleryManager: React.FC = () => {
                   />
                   <label className="inline-flex items-center gap-1.5 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold cursor-pointer border border-slate-200">
                     <Upload className="w-3.5 h-3.5" />
-                    <span>{uploading ? 'Uploading...' : 'Upload'}</span>
+                    <span>{selectedFile ? 'Change Photo' : 'Choose Photo'}</span>
                     <input
                       type="file"
                       accept="image/*"
                       onChange={handleImageUpload}
-                      disabled={uploading}
+                      disabled={saving}
                       className="hidden"
                     />
                   </label>
@@ -376,13 +415,13 @@ export const GalleryManager: React.FC = () => {
                     {uploadStatus}
                   </p>
                 )}
-                {formImage && (
+                {(previewObjectUrl || formImage) && (
                   <div className="mt-2 flex items-center gap-3">
                     <div className="h-28 w-44 rounded-xl overflow-hidden border border-slate-200 bg-slate-50 shrink-0">
                       <img
-                        src={formImage}
+                        src={previewObjectUrl || formImage}
                         alt="Preview"
-                        className="w-full h-full object-cover"
+                        className="w-full h-full object-contain"
                       />
                     </div>
                     {imageMeta && (
@@ -433,18 +472,19 @@ export const GalleryManager: React.FC = () => {
               <div className="pt-3 border-t border-slate-200 flex items-center justify-end gap-2">
                 <button
                   type="button"
-                  onClick={() => setEditingItem(null)}
-                  className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer"
+                  onClick={closeModal}
+                  disabled={saving}
+                  className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer disabled:opacity-60"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  disabled={saving || uploading}
+                  disabled={saving}
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#078B3B] hover:bg-[#067331] text-white text-xs font-bold shadow-md cursor-pointer disabled:opacity-60"
                 >
                   <Save className="w-4 h-4" />
-                  <span>{uploading ? 'Uploading...' : saving ? 'Saving...' : 'Save to Gallery'}</span>
+                  <span>{saving ? 'Saving...' : isNew ? 'Save to Gallery' : 'Update & Sync'}</span>
                 </button>
               </div>
             </form>
