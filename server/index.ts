@@ -355,11 +355,16 @@ app.get('/api/media/:id', async (req, res) => {
       res.status(404).send('Media not found');
       return;
     }
-    res.setHeader('Content-Type', asset.mimeType);
-    res.setHeader('Content-Length', String(asset.bytes));
-    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    const rawBuffer = Buffer.from(asset.data);
+    res.setHeader('Content-Type', asset.mimeType || 'application/octet-stream');
+    res.setHeader('Content-Length', String(rawBuffer.length));
+    res.setHeader(
+      'Content-Disposition',
+      `inline; filename="${asset.fileName.replace(/"/g, '')}"`
+    );
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
     res.setHeader('ETag', `"${asset.id}"`);
-    res.send(Buffer.from(asset.data));
+    res.send(rawBuffer);
   } catch {
     res.status(500).send('Failed to load media');
   }
@@ -645,13 +650,20 @@ app.get('/api/cms/gallery', noCache, async (_req, res) => {
       return;
     }
     res.json(
-      rows.map((r) => ({
-        id: r.id,
-        title: r.title,
-        category: r.category,
-        image: r.image,
-        caption: r.caption,
-      }))
+      rows.map((r) => {
+        const version = r.updatedAt.getTime();
+        const image =
+          r.image.startsWith('/api/media/') && !r.image.includes('?v=')
+            ? `${r.image}?v=${version}`
+            : r.image;
+        return {
+          id: r.id,
+          title: r.title,
+          category: r.category,
+          image,
+          caption: r.caption,
+        };
+      })
     );
   } catch (err: any) {
     res.status(500).json({ error: err?.message || 'Failed to load gallery items.' });

@@ -353,7 +353,8 @@ export const FuturePlansPage: React.FC = () => (
 );
 
 export const GalleryPage: React.FC = () => {
-  const [galleryItems, setGalleryItems] = useState(GALLERY_ITEMS);
+  const [galleryItems, setGalleryItems] = useState<typeof GALLERY_ITEMS>([]);
+  const [loadingGallery, setLoadingGallery] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
@@ -361,9 +362,10 @@ export const GalleryPage: React.FC = () => {
     const load = () => {
       CmsService.getGalleryItems()
         .then((items) => {
-          if (items.length > 0) setGalleryItems(items);
+          setGalleryItems(items);
         })
-        .catch(() => {});
+        .catch(() => {})
+        .finally(() => setLoadingGallery(false));
     };
     load();
     const unsub = CmsService.subscribeToCmsChanges(load);

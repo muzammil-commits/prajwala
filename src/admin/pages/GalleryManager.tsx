@@ -17,8 +17,8 @@ import { GALLERY_CATEGORIES, GALLERY_ITEMS, GalleryItem } from '../../data/pcdsD
 import { uploadMediaFile, SUPPORTED_IMAGE_TYPES, MAX_IMAGE_SIZE_BYTES } from '../../lib/mediaUpload';
 
 export const GalleryManager: React.FC = () => {
-  const [items, setItems] = useState<GalleryItem[]>(GALLERY_ITEMS);
-  const [loading, setLoading] = useState(false);
+  const [items, setItems] = useState<GalleryItem[]>([]);
+  const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [editingItem, setEditingItem] = useState<GalleryItem | null>(null);
   const [isNew, setIsNew] = useState(false);
@@ -172,7 +172,7 @@ export const GalleryManager: React.FC = () => {
             <span>Visual Archives & Field Impact</span>
           </div>
           <h1 className="text-2xl font-black text-[#082F70]">
-            Photo Gallery Management ({items.length})
+            Photo Gallery Management ({loading ? '...' : items.length})
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
             Upload and organize photographs of events, elder care, medical camps, tree plantations, and community support.
