@@ -415,12 +415,12 @@ export const GalleryPage: React.FC = () => {
           ))}
         </div>
 
-        {/* High performance, stutter-free immediate photo grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {/* Grand, crystal-clear gallery photo grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
           {filtered.map((item, idx) => (
             <div
               key={item.id}
-              className="group relative w-full h-64 rounded-2xl overflow-hidden shadow-md bg-slate-100 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1"
+              className="group relative w-full aspect-[4/3] rounded-3xl overflow-hidden shadow-lg border border-slate-200/80 bg-slate-100 hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1.5"
             >
               <button
                 type="button"
@@ -432,15 +432,15 @@ export const GalleryPage: React.FC = () => {
                   alt={item.title}
                   loading={idx < 6 ? 'eager' : 'lazy'}
                   decoding="async"
-                  className="w-full h-full object-cover contrast-[1.03] saturate-[1.05] group-hover:scale-105 transition-transform duration-500"
+                  className="w-full h-full object-cover contrast-[1.03] saturate-[1.04] group-hover:scale-105 transition-transform duration-500"
                 />
-                <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#082F70]/85 via-[#082F70]/30 to-transparent pointer-events-none" />
-                <div className="absolute bottom-4 left-4 right-4 text-white pointer-events-none">
+                <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#082F70]/85 via-[#082F70]/25 to-transparent pointer-events-none" />
+                <div className="absolute bottom-3.5 left-4 right-4 text-white pointer-events-none">
                   <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#078B3B] text-[11px] font-semibold mb-1 shadow-sm">
                     {item.category}
                   </span>
-                  <div className="font-bold text-base line-clamp-1">{item.title}</div>
-                  <div className="text-xs text-white/85 line-clamp-1">{item.caption}</div>
+                  <div className="font-bold text-base line-clamp-1 drop-shadow-xs">{item.title}</div>
+                  <div className="text-xs text-white/90 line-clamp-1">{item.caption}</div>
                 </div>
               </button>
             </div>

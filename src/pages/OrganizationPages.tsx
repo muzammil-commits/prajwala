@@ -106,12 +106,12 @@ const ACHIEVEMENT_PHOTOS = [
   { id: 'ach-0', title: 'Dry Ration Distribution in Urban area', image: '/assets/pcds-real/relief-aid-huts.png', category: 'COVID-19 Relief', caption: 'PCDS volunteers distributing dry ration kits in urban slums during lockdown.' },
   { id: 'ach-1', title: 'GGH Hospital Sanitation & Immunity Kits', image: '/assets/pcds-real/hospital-patient-aid.png', category: 'COVID-19 Relief', caption: 'Personal sanitation kits & immunity boosters provided to COVID-19 positive patients at GGH.' },
   { id: 'ach-2', title: 'Dry Ration Distribution in Rural area', image: '/assets/pcds-real/relief-distribution.png', category: 'COVID-19 Relief', caption: 'Emergency relief and food distribution in remote rural villages.' },
-  { id: 'ach-3', title: 'Old Age Home Senior Citizens Care', image: '/assets/pcds-real/old-age-home-checkup.png', category: 'Senior Citizen Care', caption: 'Elderly residents supported with dignity, healthcare, and continuous shelter.' },
-  { id: 'ach-4', title: 'Old Age Home Community Gathering', image: '/assets/pcds-real/elderly-gathering-banner.png', category: 'Senior Citizen Care', caption: 'Nutritious meals and recreational sessions for senior citizens.' },
-  { id: 'ach-5', title: 'Senior Citizen Healthcare & Wellness', image: '/assets/pcds-real/elderly-meal-canopy.png', category: 'Senior Citizen Care', caption: 'Regular health screenings and medical guidance for old age home inmates.' },
-  { id: 'ach-6', title: 'Hair Donation Campaigns for Cancer Patients', image: '/images/real/achievements/hair_donation_grid.jpg', category: 'Hair Donation', caption: '17 voluntary donors contributed hair for preparing wigs for cancer patients.' },
-  { id: 'ach-7', title: 'Free Medical Camps Consultation', image: '/assets/pcds-real/medical-camp-canopy.png', category: 'Healthcare', caption: 'Free health check-ups and diagnostic consultations for underprivileged communities.' },
-  { id: 'ach-8', title: 'Pediatric & Geriatric Health Screening', image: '/assets/pcds-real/medical-camp-ecg.png', category: 'Healthcare', caption: 'Vital signs, diagnostic screening, and basic treatments at community medical camps.' },
+  { id: 'ach-3', title: 'Old Age Home Senior Citizens Care', image: '/assets/pcds-gallery/PCDS_Old_Age_Home_Meal_Care_Enhanced.jpg', category: 'Senior Citizen Care', caption: 'Elderly residents supported with dignity, healthcare, and continuous shelter.' },
+  { id: 'ach-4', title: 'Old Age Home Community Gathering', image: '/assets/pcds-gallery/Senior_Citizen_Daily_Care_Enhanced.jpg', category: 'Senior Citizen Care', caption: 'Nutritious meals and recreational sessions for senior citizens.' },
+  { id: 'ach-5', title: 'Senior Citizen Healthcare & Wellness', image: '/assets/pcds-gallery/Joined_in_Old_Age_Homes_Enhanced.jpg', category: 'Senior Citizen Care', caption: 'Regular health screenings and medical guidance for old age home inmates.' },
+  { id: 'ach-6', title: 'Hair Donation Campaigns for Cancer Patients', image: '/assets/pcds-gallery/Voluntary_Hair_Donation_Camp_Enhanced.jpg', category: 'Hair Donation', caption: '17 voluntary donors contributed hair for preparing wigs for cancer patients.' },
+  { id: 'ach-7', title: 'Free Medical Camps Consultation', image: '/assets/pcds-gallery/Medical_Camp_Enhanced.jpg', category: 'Healthcare', caption: 'Free health check-ups and diagnostic consultations for underprivileged communities.' },
+  { id: 'ach-8', title: 'Pediatric & Geriatric Health Screening', image: '/assets/pcds-gallery/Medical_Camp_1_Enhanced.jpg', category: 'Healthcare', caption: 'Vital signs, diagnostic screening, and basic treatments at community medical camps.' },
   { id: 'ach-9', title: 'Medicine Distribution & Patient Care', image: '/assets/pcds-real/medical-camp-medicines.png', category: 'Healthcare', caption: 'Distributing essential medicines and health counseling.' },
   { id: 'ach-10', title: 'Community Slum & Village Survey', image: '/assets/pcds-real/rural-community-meeting.png', category: 'Community Development', caption: 'Surveying underserved slums lacking basic amenities.' },
   { id: 'ach-11', title: 'Community Infrastructure Advocacy', image: '/assets/pcds-real/community-document-presentation.png', category: 'Community Development', caption: 'Advocacy reports resulting in improved roads, drinking water, and electricity.' },
@@ -120,7 +120,7 @@ const ACHIEVEMENT_PHOTOS = [
   { id: 'ach-14', title: 'Block-Level Sports Meet Dignitaries', image: '/assets/pcds-real/government-youth-event.png', category: 'Sports & Youth', caption: 'Organized sports meets in collaboration with Nehru Yuva Kendra.' },
   { id: 'ach-15', title: 'Youth Kabaddi & Athletics Competition', image: '/assets/pcds-real/youth-kabaddi-match.png', category: 'Sports & Youth', caption: 'Encouraging youth participation and sportsmanship.' },
   { id: 'ach-16', title: 'Volleyball Tournament', image: '/assets/pcds-real/youth-volleyball-match.png', category: 'Sports & Youth', caption: 'Promoting youth wellness and healthy community bonding.' },
-  { id: 'ach-17', title: 'Self-Defence Training for Girls and Women', image: '/assets/pcds-real/self-defense-silambam.png', category: 'Women Empowerment', caption: '320 girls and women trained in self-defence and personal safety across colleges and rural mandals.' },
+  { id: 'ach-17', title: 'Self-Defence Training for Girls and Women', image: '/assets/pcds-gallery/Self_Defence_Workshop_Enhanced.jpg', category: 'Women Empowerment', caption: '320 girls and women trained in self-defence and personal safety across colleges and rural mandals.' },
   { id: 'ach-18', title: 'Environmental Conservation & Tree Plantation', image: '/assets/pcds-real/tree-planting-ceremony.png', category: 'Environment', caption: '6,515+ saplings planted and park cleaning drives since 2018.' },
   { id: 'ach-19', title: 'Child Protection & Legal Awareness Campaigns', image: '/assets/pcds-real/community-seminar.png', category: 'Child Protection', caption: 'Over 3,000 students educated on ERSS 112, Childline 1098, and POCSO Act.' },
 ];
@@ -139,7 +139,7 @@ export const AboutPage: React.FC = () => (
         <ScrollReveal direction="left" className="lg:col-span-5 space-y-4">
           <div className="relative rounded-3xl overflow-hidden shadow-xl aspect-[4/3] group border border-slate-200">
             <img
-              src="/assets/pcds-real/pcds-headquarters.png"
+              src="/assets/pcds-gallery/PCDS_Registered_Headquarters_Enhanced.jpg"
               alt="Prajwala Community Development Society Official Headquarters"
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
             />
@@ -155,7 +155,7 @@ export const AboutPage: React.FC = () => (
           </div>
           <div className="rounded-2xl overflow-hidden shadow-md aspect-[16/9] border border-slate-200 hidden sm:block">
             <img
-              src="/images/real/office/ngoofc1.jpg"
+              src="/assets/pcds-gallery/PCDS_Field_Office_Community_Hall_Enhanced.jpg"
               alt="PCDS Operations and Community Hall"
               className="w-full h-full object-cover"
             />
@@ -656,7 +656,7 @@ export const ImpactAchievementsPage: React.FC = () => {
               onClick={() => setLightboxIndex(6)}
               className="w-full text-left rounded-2xl overflow-hidden shadow-md border border-slate-100 aspect-[16/9] bg-slate-100 group cursor-pointer"
             >
-              <img src="/images/real/achievements/hair_donation_grid.jpg" alt="17 Voluntary Hair Donors & Hair Donation Camps" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+              <img src="/assets/pcds-gallery/Voluntary_Hair_Donation_Camp_Enhanced.jpg" alt="17 Voluntary Hair Donors & Hair Donation Camps" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
             </button>
           </ScrollReveal>
         </div>
@@ -823,7 +823,7 @@ export const ImpactAchievementsPage: React.FC = () => {
               onClick={() => setLightboxIndex(17)}
               className="w-full text-left rounded-xl overflow-hidden aspect-[4/3] bg-slate-100 group cursor-pointer"
             >
-              <img src="/assets/pcds-real/self-defense-silambam.png" alt="Silambam Self-Defence Classes" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+              <img src="/assets/pcds-gallery/Self_Defence_Workshop_Enhanced.jpg" alt="Silambam Self-Defence Classes" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
             </button>
           </ScrollReveal>
         </div>

@@ -129,7 +129,10 @@ export async function runSeed(
     const a = ACTIVITIES[i];
     await prisma.activity.upsert({
       where: { slug: a.slug },
-      update: {},
+      update: {
+        image: a.image,
+        galleryImagesJson: JSON.stringify(a.galleryImages || []),
+      },
       create: {
         id: a.slug,
         slug: a.slug,
@@ -148,12 +151,19 @@ export async function runSeed(
     });
   }
 
-  // 4. Gallery Items (30 canonical items)
+  // 4. Gallery Items (50 canonical items)
   for (let i = 0; i < GALLERY_ITEMS.length; i++) {
     const g = GALLERY_ITEMS[i];
     await prisma.galleryItem.upsert({
       where: { id: g.id },
-      update: {},
+      update: {
+        title: g.title,
+        category: g.category,
+        image: g.image,
+        caption: g.caption || '',
+        displayOrder: i + 1,
+        isActive: true,
+      },
       create: {
         id: g.id,
         title: g.title,
