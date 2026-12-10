@@ -430,8 +430,18 @@ export const GalleryPage: React.FC = () => {
                 <img
                   src={item.image}
                   alt={item.title}
-                  loading={idx < 6 ? 'eager' : 'lazy'}
+                  loading={idx < 9 ? 'eager' : 'lazy'}
                   decoding="async"
+                  onError={(e) => {
+                    const img = e.currentTarget;
+                    if (!img.dataset.retried) {
+                      img.dataset.retried = '1';
+                      setTimeout(() => {
+                        const sep = item.image.includes('?') ? '&' : '?';
+                        img.src = `${item.image}${sep}r=${Date.now()}`;
+                      }, 400);
+                    }
+                  }}
                   className="w-full h-full object-cover contrast-[1.03] saturate-[1.04] group-hover:scale-105 transition-transform duration-500"
                 />
                 <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#082F70]/85 via-[#082F70]/25 to-transparent pointer-events-none" />
